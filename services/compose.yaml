@@ -31,7 +31,7 @@ services:
     environment:
       SPRING_MONGODB_URI: mongodb://root:example@mongo:27017/invaders?authSource=admin
     ports:
-      - 5000:5000
+      - 3201:3201
     depends_on:
       mongo:
         condition: service_healthy
