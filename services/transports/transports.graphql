@@ -1,9 +1,27 @@
 type Query {
-
+  idfmTransport(a: PointInput!, b: PointInput!): [Itineraire!]!
+  idfmVelib(a: PointInput!, b: PointInput!): [Itineraire!]!
+  openstreetmap(a: PointInput!, b: PointInput!): [Itineraire!]!
 }
 
-type Mutation {
-
-}
-
+input PointInput { 
+    lat: Float!,
+    lon: Float! 
+    }
+type Point { 
+    lat: Float!, 
+    lon: Float! 
+    }
+type Section { 
+    mode: String!, 
+    duree: Int!, 
+    distance: Float, 
+    trace: [Point!]!, 
+    nomRue: String 
+    }
+type Itineraire { 
+    duree: Int!, 
+    distance: Float, 
+    sections: [Section!]! 
+    }
 
