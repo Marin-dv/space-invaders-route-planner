@@ -26,8 +26,8 @@ services:
 
   invaders:
     build:
-      context: .
-      dockerfile: ./space-invaders/Dockerfile
+      context: ./space-invaders
+      dockerfile: ./Dockerfile
     environment:
       SPRING_MONGODB_URI: mongodb://root:example@mongo:27017/invaders?authSource=admin
     ports:
