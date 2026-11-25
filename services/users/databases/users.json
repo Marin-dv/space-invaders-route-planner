@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "admin": false,
+      "id": "Antoine_Dumait",
+      "invaders_found": ["PA_1418", "PA_28", "PA_282"],
+      "last_active": 1360031010,
+      "name": "Antoine_Dumait"
+    },
+    {
+      "admin": true,
+      "id": "Marin_de_Vanssay",
+      "invaders_found": [],
+      "last_active": 1791973067,
+      "name": "Marin de Vanssay"
+    }
+  ]
+}
