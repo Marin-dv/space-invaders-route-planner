@@ -1,2 +1,6 @@
 .env
 *__pycache__*
+/.idea/
+*.iws
+*.iml
+*.ipr
