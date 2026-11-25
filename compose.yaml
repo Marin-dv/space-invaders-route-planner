@@ -24,9 +24,23 @@ services:
       ME_CONFIG_MONGODB_URL: mongodb://root:example@mongo:27017/
       ME_CONFIG_BASICAUTH: false
 
+  users:
+    build:
+      context: .
+      dockerfile: ./services/users/Dockerfile
+    environment:
+      SPRING_MONGODB_URI: mongodb://root:example@mongo:27017/invaders?authSource=admin
+    ports:
+      - 3202:3202
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mongo-express:
+        condition: service_started
+
   invaders:
     build:
-      context: ./space-invaders
+      context: ./services/space-invaders
       dockerfile: ./Dockerfile
     environment:
       SPRING_MONGODB_URI: mongodb://root:example@mongo:27017/invaders?authSource=admin
