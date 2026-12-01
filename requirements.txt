@@ -20,7 +20,6 @@ typing_extensions==4.16.0
 watchdog==6.0.0
 Werkzeug==3.1.8
 flask-jwt-extended>=4.6
-requests==2.32.3
-python-dotenv
 
-
+requests
+PyJWT
