@@ -21,6 +21,7 @@ app = Flask(__name__)
 type_defs = load_schema_from_path('transports.graphql')
 query = QueryType()
 mutation = MutationType()
+sections.set_field('dates', r.)
 schema = make_executable_schema(type_defs, query, mutation)
 
 # root message
@@ -30,13 +31,11 @@ def home():
 
 # graphql entry points
 @app.route('/graphql', methods=['POST'])
-@jwt_required()
 def graphql_server():
     data = request.get_json()
     success, result = graphql_sync(
                         schema,
                         data,
-                        context_value={"identity": current_user if current_user else None},
                         debug=app.debug
                     )
     status_code = 200 if success else 400
