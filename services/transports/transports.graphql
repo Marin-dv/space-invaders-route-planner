@@ -1,0 +1,47 @@
+input PointInput {
+    lat: Float!
+    lon: Float!
+}
+
+input CoupleInput {
+    a: PointInput!
+    b: PointInput!
+}
+
+type Query {
+    trajets(couples: [CoupleInput!]!, depart: String): [Itineraire!]!
+}
+
+type Point {
+    lat: Float!
+    lon: Float!
+}
+
+type Section {
+    mode: String!          
+    duree: Int!            
+    distance: Float        
+    trace: [Point!]!       
+    nomRue: String        
+    ligne: String          
+    arretDepart: String    
+    arretArrivee: String   
+}
+
+type Trajet {
+    mode: String!          
+    heureDepart: String!   
+    heureArrivee: String!
+    duree: Int!            
+    attente: Int!          
+    sections: [Section!]!
+}
+
+type Itineraire {
+    a: Point!
+    b: Point!
+    marche: Trajet
+    transport: Trajet
+    velib: Trajet
+    best: Trajet           
+}

@@ -1,0 +1,1430 @@
+[
+  {
+    "sections": [
+      {
+        "transportMode": "BIKE",
+        "duration": 1691,
+        "waypointsIndices": [
+          0,
+          201
+        ],
+        "geometry": "oqae|Ay~fnCb@kCZyDr@Ip@FiQjbAc@bCzBnAvKzFv@P`En@tDlC|ClBVhAjQzJdDhBpBgKReA~@{Ef@eCfAjEBp@?rBE`EW`Ea@dEiNnv@c@`Ob@XwA`HaPnz@sKvn@uJb_AkF`h@eEjUm@vCaCrHeEhLcDzQyB`SaAfOwDfkA}Ql|Bq~@rvGmo@hiC_ZhpAsp@rvC{BfK{dAtrEuAdGqDhEmAh@yAByDHiMbj@k@|HdAv@KrCEz@Ob@u@nC_AfE`DzILpBY~AvDxC~ABd@LTLh{@zj@pPxK\\ZFF\\\\d@b@Ct@?|AMlB{Ir`@gAxFa@lDc@dII~Hp@|{@|@f{ABxDBlTPlYThGJng@BfML`KD`DPnLj@|kA?@Bn@T`K\\jF`CxRtDpZFpA@r@?lHRzETlAFVRjCZlG^`MJhGPz\\r@~pA|AhrCLnSnA`_CAfIaAju@UdCKfADjEFnIb@jGhBvJBfAJpBJnCz@vXfApWrBz_@bBtUhCnU`C`RzBjOvCvQpEfVhDnObBlHvEbQ|HhX|DtKfE`LnFnMzFpMfI`PlGbK~CdFhAuBrDuGpCaFz@{AdCkEbY_h@pBoDNY|BgE`@q@pVwc@tCiF|BtDrQ|Y~B~C}BbEzBtDj@aAnA}BrPvYsArBc@p@i@v@uBbDmB`@yHxBuBjAqAr@fNhCzK|FdAzCr@~B~BjLDX~@dGB~@RlTMrOqFfY{@zAmN`WoAqBzAoCZi@xEwIQYuA}BsCmEc@cGjAC?eA`O@jFIAeAt@?",
+        "estimatedDatetimeOfDeparture": "2026-11-04T10:21:28.086835",
+        "estimatedDatetimeOfArrival": "2026-11-04T10:49:39.086835",
+        "details": {
+          "distances": {
+            "total": 5046,
+            "normalRoads": 2053,
+            "recommendedRoads": 2892,
+            "discouragedRoads": 100,
+            "cycleway": 2400,
+            "greenway": 15,
+            "lane": 46,
+            "livingstreet": 0,
+            "sharebusway": 135,
+            "footway": 317,
+            "pedestrian": 111,
+            "opposite": 0,
+            "steps": 0,
+            "zone30": 0,
+            "residential": 225
+          },
+          "instructions": [
+            [
+              "direction",
+              "roadName",
+              "roadLength",
+              "facility",
+              "cyclability",
+              "geometryIndex",
+              "orientation",
+              "cityNames",
+              "duration"
+            ],
+            [
+              "HEAD_ON",
+              "",
+              12,
+              "FOOTWAY",
+              4,
+              0,
+              "E",
+              "",
+              10
+            ],
+            [
+              "TURN_RIGHT",
+              "",
+              5,
+              "FOOTWAY",
+              4,
+              2,
+              "S",
+              "",
+              8
+            ],
+            [
+              "TURN_RIGHT",
+              "Rue Jean Lantier",
+              90,
+              "RESIDENTIAL",
+              4,
+              4,
+              "W",
+              "",
+              27
+            ],
+            [
+              "TURN_LEFT",
+              "Rue des Lavandières Sainte-Opportune",
+              115,
+              "LANE",
+              3,
+              6,
+              "S",
+              "",
+              34
+            ],
+            [
+              "TURN_LEFT",
+              "Quai de la Mégisserie",
+              32,
+              "SHAREBUSWAY",
+              3,
+              15,
+              "E",
+              "",
+              15
+            ],
+            [
+              "TURN_SHARP_RIGHT",
+              "Parc Rives de Seine - Georges Pompidou",
+              452,
+              "SERVICE",
+              3,
+              19,
+              "SW",
+              "",
+              149
+            ],
+            [
+              "GO_STRAIGHT",
+              "Tunnel des Tuileries",
+              859,
+              "SERVICE",
+              3,
+              36,
+              "NW",
+              "",
+              211
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai Aimé Césaire",
+              321,
+              "SERVICE",
+              3,
+              44,
+              "NW",
+              "",
+              76
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai des Tuileries",
+              288,
+              "CYCLEWAY",
+              5,
+              47,
+              "NW",
+              "",
+              69
+            ],
+            [
+              "TURN_SLIGHT_RIGHT",
+              "Quai des Tuileries",
+              17,
+              "CYCLEWAY",
+              5,
+              49,
+              "NW",
+              "",
+              4
+            ],
+            [
+              "TURN_SLIGHT_RIGHT",
+              "Place de la Concorde",
+              15,
+              "CYCLEWAY",
+              5,
+              51,
+              "N",
+              "",
+              6
+            ],
+            [
+              "TURN_LEFT",
+              "Place de la Concorde",
+              68,
+              "CYCLEWAY",
+              5,
+              53,
+              "NW",
+              "",
+              18
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "Place de la Concorde",
+              9,
+              "CYCLEWAY",
+              5,
+              55,
+              "W",
+              "",
+              3
+            ],
+            [
+              "TURN_RIGHT",
+              "Place de la Concorde",
+              18,
+              "CYCLEWAY",
+              5,
+              57,
+              "W",
+              "",
+              7
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "",
+              15,
+              "CYCLEWAY",
+              5,
+              61,
+              "SW",
+              "",
+              4
+            ],
+            [
+              "TURN_SLIGHT_RIGHT",
+              "Place de la Concorde",
+              8,
+              "CYCLEWAY",
+              5,
+              62,
+              "W",
+              "",
+              5
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "Place de la Concorde",
+              11,
+              "CYCLEWAY",
+              5,
+              64,
+              "SW",
+              "",
+              3
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "Pont de la Concorde",
+              169,
+              "CYCLEWAY",
+              5,
+              65,
+              "S",
+              "",
+              49
+            ],
+            [
+              "TURN_RIGHT",
+              "Quai d'Orsay",
+              1260,
+              "CYCLEWAY",
+              5,
+              74,
+              "W",
+              "",
+              328
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai Branly",
+              334,
+              "CYCLEWAY",
+              5,
+              120,
+              "W",
+              "",
+              79
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai Jacques Chirac",
+              200,
+              "CYCLEWAY",
+              5,
+              137,
+              "SW",
+              "",
+              55
+            ],
+            [
+              "TURN_LEFT",
+              "Port de la Bourdonnais",
+              6,
+              "SERVICE",
+              3,
+              146,
+              "SE",
+              "",
+              2
+            ],
+            [
+              "GO_STRAIGHT",
+              "Avenue de la Bourdonnais",
+              203,
+              "SECONDARY",
+              1,
+              147,
+              "SE",
+              "",
+              51
+            ],
+            [
+              "TURN_RIGHT",
+              "Avenue Silvestre de Sacy",
+              64,
+              "RESIDENTIAL",
+              4,
+              158,
+              "SW",
+              "",
+              21
+            ],
+            [
+              "TURN_RIGHT",
+              "Allée Paul Deschanel",
+              10,
+              "PEDESTRIAN",
+              4,
+              161,
+              "NW",
+              "",
+              12
+            ],
+            [
+              "TURN_LEFT",
+              "",
+              9,
+              "FOOTWAY",
+              4,
+              162,
+              "SW",
+              "",
+              12
+            ],
+            [
+              "TURN_LEFT",
+              "",
+              9,
+              "FOOTWAY",
+              4,
+              163,
+              "SE",
+              "",
+              9
+            ],
+            [
+              "TURN_RIGHT",
+              "Avenue Silvestre de Sacy",
+              44,
+              "PEDESTRIAN",
+              4,
+              165,
+              "SW",
+              "",
+              25
+            ],
+            [
+              "TURN_RIGHT",
+              "Allée Jean Paulhan",
+              57,
+              "PEDESTRIAN",
+              4,
+              166,
+              "NW",
+              "",
+              45
+            ],
+            [
+              "TURN_SHARP_LEFT",
+              "",
+              224,
+              "FOOTWAY",
+              4,
+              174,
+              "S",
+              "",
+              186
+            ],
+            [
+              "TURN_SHARP_RIGHT",
+              "",
+              27,
+              "FOOTWAY",
+              4,
+              188,
+              "SE",
+              "",
+              24
+            ],
+            [
+              "TURN_LEFT",
+              "",
+              28,
+              "FOOTWAY",
+              4,
+              191,
+              "NE",
+              "",
+              22
+            ],
+            [
+              "TURN_RIGHT",
+              "",
+              48,
+              "NONE",
+              3,
+              195,
+              "SE",
+              "",
+              107
+            ],
+            [
+              "TURN_LEFT",
+              "",
+              5,
+              "NONE",
+              3,
+              199,
+              "E",
+              "",
+              15
+            ],
+            [
+              "REACHED_YOUR_DESTINATION",
+              "",
+              0,
+              "NONE",
+              3,
+              201,
+              "N",
+              "",
+              0
+            ]
+          ],
+          "profile": "MEDIAN",
+          "direction": "Tunnel des Tuileries, Quai d'Orsay",
+          "verticalGain": 8,
+          "verticalLoss": 10,
+          "calories": 117436,
+          "elevations": null,
+          "ridesets": [],
+          "averageSpeed": 15,
+          "bikeType": "TRADITIONAL"
+        },
+        "waypoints": [
+          {
+            "longitude": 2.347,
+            "latitude": 48.8584,
+            "title": "Châtelet"
+          },
+          {
+            "longitude": 2.2945,
+            "latitude": 48.8584,
+            "title": "Tour Eiffel"
+          }
+        ]
+      }
+    ],
+    "distances": {
+      "total": 5046,
+      "normalRoads": 2053,
+      "recommendedRoads": 2892,
+      "discouragedRoads": 100
+    },
+    "title": "RECOMMENDED",
+    "waypoints": [
+      {
+        "longitude": 2.347,
+        "latitude": 48.8584,
+        "title": "Châtelet"
+      },
+      {
+        "longitude": 2.2945,
+        "latitude": 48.8584,
+        "title": "Tour Eiffel"
+      }
+    ],
+    "estimatedDatetimeOfDeparture": "2026-11-04T10:21:28.086835",
+    "estimatedDatetimeOfArrival": "2026-11-04T10:49:39.086835",
+    "duration": 1691,
+    "id": "bG9jPTQ4Ljg1ODQsMi4zNDcmbG9jPTQ4Ljg1ODQsMi4yOTQ1I01FRElBTiNGYWxzZSNNRURJQU4jMTUjRmFsc2UjTm9uZSMyMDI2LTExLTA0IDEwOjIxOjI4LjA4NjgzNSNUUkFESVRJT05BTCMwIzAjUkVDT01NRU5ERUQjRmFsc2UjRmFsc2U="
+  },
+  {
+    "sections": [
+      {
+        "transportMode": "BIKE",
+        "duration": 1735,
+        "waypointsIndices": [
+          0,
+          198
+        ],
+        "geometry": "oqae|Ay~fnCb@kCZyDr@Ip@FiQjbAc@bCzBnAvKzFv@P`En@tDlC|ClBVhAjQzJdDhBpBgKReA~@{Ef@eCfAjEBp@?rBE`EW`Ea@dEiNnv@c@`Ob@XwA`HaPnz@sKvn@uJb_AkF`h@eEjUm@vCaCrHeEhLcDzQyB`SaAfOwDfkA}Ql|Bq~@rvGmo@hiC_ZhpAsp@rvC{BfK{dAtrEuAdGqDhEmAh@yAByDHiMbj@k@|HdAv@KrCEz@Ob@u@nC_AfE`DzILpBY~AvDxC~ABd@LTLh{@zj@pPxK\\ZFF\\\\d@b@Ct@?|AMlB{Ir`@gAxFa@lDc@dII~Hp@|{@|@f{ABxDBlTPlYThGJng@BfML`KD`DPnLj@|kA?@Bn@T`K\\jF`CxRtDpZFpA@r@?lHRzETlAFVRjCZlG^`MJhGPz\\r@~pA|AhrCLnSnA`_CAfIaAju@UdCKfADjEFnIb@jGhBvJBfAJpBJnCz@vXfApWrBz_@bBtUhCnU`C`RzBjOvCvQpEfVhDnObBlHvEbQ|HhX|DtKfE`LnFnMzFpMfI`PlGbK~CdFhAuBrDuGpCaFz@{AdCkEbY_h@pBoDlA`FR\\nOfXvChFp]en@n@iAzBtDj@aAnA}BrPvYsArBc@p@i@v@uBbDmB`@yHxBuBjAqAr@fNhCzK|FdAzCr@~B~BjLDX~@dGB~@RlTMrOqFfY{@zAmN`WoAqBzAoCZi@xEwIQYuA}BsCmEc@cGjAC?eA`O@jFIAeAt@?",
+        "estimatedDatetimeOfDeparture": "2026-11-04T10:21:28.086835",
+        "estimatedDatetimeOfArrival": "2026-11-04T10:50:23.086835",
+        "details": {
+          "distances": {
+            "total": 5031,
+            "normalRoads": 1989,
+            "recommendedRoads": 3028,
+            "discouragedRoads": 14,
+            "cycleway": 2400,
+            "greenway": 15,
+            "lane": 46,
+            "livingstreet": 0,
+            "sharebusway": 135,
+            "footway": 317,
+            "pedestrian": 247,
+            "opposite": 0,
+            "steps": 0,
+            "zone30": 0,
+            "residential": 160
+          },
+          "instructions": [
+            [
+              "direction",
+              "roadName",
+              "roadLength",
+              "facility",
+              "cyclability",
+              "geometryIndex",
+              "orientation",
+              "cityNames",
+              "duration"
+            ],
+            [
+              "HEAD_ON",
+              "",
+              12,
+              "FOOTWAY",
+              4,
+              0,
+              "E",
+              "",
+              10
+            ],
+            [
+              "TURN_RIGHT",
+              "",
+              5,
+              "FOOTWAY",
+              4,
+              2,
+              "S",
+              "",
+              8
+            ],
+            [
+              "TURN_RIGHT",
+              "Rue Jean Lantier",
+              90,
+              "RESIDENTIAL",
+              4,
+              4,
+              "W",
+              "",
+              28
+            ],
+            [
+              "TURN_LEFT",
+              "Rue des Lavandières Sainte-Opportune",
+              115,
+              "LANE",
+              3,
+              6,
+              "S",
+              "",
+              34
+            ],
+            [
+              "TURN_LEFT",
+              "Quai de la Mégisserie",
+              32,
+              "SHAREBUSWAY",
+              3,
+              15,
+              "E",
+              "",
+              15
+            ],
+            [
+              "TURN_SHARP_RIGHT",
+              "Parc Rives de Seine - Georges Pompidou",
+              452,
+              "SERVICE",
+              3,
+              19,
+              "SW",
+              "",
+              149
+            ],
+            [
+              "GO_STRAIGHT",
+              "Tunnel des Tuileries",
+              859,
+              "SERVICE",
+              3,
+              36,
+              "NW",
+              "",
+              211
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai Aimé Césaire",
+              321,
+              "SERVICE",
+              3,
+              44,
+              "NW",
+              "",
+              76
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai des Tuileries",
+              288,
+              "CYCLEWAY",
+              5,
+              47,
+              "NW",
+              "",
+              69
+            ],
+            [
+              "TURN_SLIGHT_RIGHT",
+              "Quai des Tuileries",
+              17,
+              "CYCLEWAY",
+              5,
+              49,
+              "NW",
+              "",
+              4
+            ],
+            [
+              "TURN_SLIGHT_RIGHT",
+              "Place de la Concorde",
+              15,
+              "CYCLEWAY",
+              5,
+              51,
+              "N",
+              "",
+              6
+            ],
+            [
+              "TURN_LEFT",
+              "Place de la Concorde",
+              68,
+              "CYCLEWAY",
+              5,
+              53,
+              "NW",
+              "",
+              18
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "Place de la Concorde",
+              9,
+              "CYCLEWAY",
+              5,
+              55,
+              "W",
+              "",
+              3
+            ],
+            [
+              "TURN_RIGHT",
+              "Place de la Concorde",
+              18,
+              "CYCLEWAY",
+              5,
+              57,
+              "W",
+              "",
+              7
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "",
+              15,
+              "CYCLEWAY",
+              5,
+              61,
+              "SW",
+              "",
+              4
+            ],
+            [
+              "TURN_SLIGHT_RIGHT",
+              "Place de la Concorde",
+              8,
+              "CYCLEWAY",
+              5,
+              62,
+              "W",
+              "",
+              5
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "Place de la Concorde",
+              11,
+              "CYCLEWAY",
+              5,
+              64,
+              "SW",
+              "",
+              3
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "Pont de la Concorde",
+              169,
+              "CYCLEWAY",
+              5,
+              65,
+              "S",
+              "",
+              49
+            ],
+            [
+              "TURN_RIGHT",
+              "Quai d'Orsay",
+              1260,
+              "CYCLEWAY",
+              5,
+              74,
+              "W",
+              "",
+              328
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai Branly",
+              334,
+              "CYCLEWAY",
+              5,
+              120,
+              "W",
+              "",
+              79
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai Jacques Chirac",
+              200,
+              "CYCLEWAY",
+              5,
+              137,
+              "SW",
+              "",
+              55
+            ],
+            [
+              "TURN_LEFT",
+              "Port de la Bourdonnais",
+              6,
+              "SERVICE",
+              3,
+              146,
+              "SE",
+              "",
+              2
+            ],
+            [
+              "GO_STRAIGHT",
+              "Avenue de la Bourdonnais",
+              117,
+              "SECONDARY",
+              1,
+              147,
+              "SE",
+              "",
+              31
+            ],
+            [
+              "TURN_RIGHT",
+              "Rue de l'Université",
+              64,
+              "PEDESTRIAN",
+              4,
+              153,
+              "SW",
+              "",
+              50
+            ],
+            [
+              "TURN_LEFT",
+              "Allée Paul Deschanel",
+              81,
+              "PEDESTRIAN",
+              4,
+              157,
+              "SE",
+              "",
+              44
+            ],
+            [
+              "TURN_RIGHT",
+              "",
+              9,
+              "FOOTWAY",
+              4,
+              159,
+              "SW",
+              "",
+              12
+            ],
+            [
+              "TURN_LEFT",
+              "",
+              9,
+              "FOOTWAY",
+              4,
+              160,
+              "SE",
+              "",
+              9
+            ],
+            [
+              "TURN_RIGHT",
+              "Avenue Silvestre de Sacy",
+              44,
+              "PEDESTRIAN",
+              4,
+              162,
+              "SW",
+              "",
+              25
+            ],
+            [
+              "TURN_RIGHT",
+              "Allée Jean Paulhan",
+              57,
+              "PEDESTRIAN",
+              4,
+              163,
+              "NW",
+              "",
+              46
+            ],
+            [
+              "TURN_SHARP_LEFT",
+              "",
+              224,
+              "FOOTWAY",
+              4,
+              171,
+              "S",
+              "",
+              186
+            ],
+            [
+              "TURN_SHARP_RIGHT",
+              "",
+              27,
+              "FOOTWAY",
+              4,
+              185,
+              "SE",
+              "",
+              24
+            ],
+            [
+              "TURN_LEFT",
+              "",
+              28,
+              "FOOTWAY",
+              4,
+              188,
+              "NE",
+              "",
+              22
+            ],
+            [
+              "TURN_RIGHT",
+              "",
+              48,
+              "NONE",
+              3,
+              192,
+              "SE",
+              "",
+              108
+            ],
+            [
+              "TURN_LEFT",
+              "",
+              5,
+              "NONE",
+              3,
+              196,
+              "E",
+              "",
+              15
+            ],
+            [
+              "REACHED_YOUR_DESTINATION",
+              "",
+              0,
+              "NONE",
+              3,
+              198,
+              "N",
+              "",
+              0
+            ]
+          ],
+          "profile": "BEGINNER",
+          "direction": "Tunnel des Tuileries, Quai d'Orsay",
+          "verticalGain": 8,
+          "verticalLoss": 10,
+          "calories": 120297,
+          "elevations": null,
+          "ridesets": [],
+          "averageSpeed": 15,
+          "bikeType": "TRADITIONAL"
+        },
+        "waypoints": [
+          {
+            "longitude": 2.347,
+            "latitude": 48.8584,
+            "title": "Châtelet"
+          },
+          {
+            "longitude": 2.2945,
+            "latitude": 48.8584,
+            "title": "Tour Eiffel"
+          }
+        ]
+      }
+    ],
+    "distances": {
+      "total": 5031,
+      "normalRoads": 1989,
+      "recommendedRoads": 3028,
+      "discouragedRoads": 14
+    },
+    "title": "SAFER",
+    "waypoints": [
+      {
+        "longitude": 2.347,
+        "latitude": 48.8584,
+        "title": "Châtelet"
+      },
+      {
+        "longitude": 2.2945,
+        "latitude": 48.8584,
+        "title": "Tour Eiffel"
+      }
+    ],
+    "estimatedDatetimeOfDeparture": "2026-11-04T10:21:28.086835",
+    "estimatedDatetimeOfArrival": "2026-11-04T10:50:23.086835",
+    "duration": 1735,
+    "id": "bG9jPTQ4Ljg1ODQsMi4zNDcmbG9jPTQ4Ljg1ODQsMi4yOTQ1I0JFR0lOTkVSI0ZhbHNlI01FRElBTiMxNSNGYWxzZSNOb25lIzIwMjYtMTEtMDQgMTA6MjE6MjguMDg2ODM1I1RSQURJVElPTkFMIzAjMCNTQUZFUiNGYWxzZSNGYWxzZQ=="
+  },
+  {
+    "sections": [
+      {
+        "transportMode": "BIKE",
+        "duration": 1735,
+        "waypointsIndices": [
+          0,
+          199
+        ],
+        "geometry": "oqae|Ay~fnCb@kCZyDr@Ip@FiQjbAc@bCzBnAvKzFv@P`En@tDlC|ClBVhAjQzJdDhBpBgKReA~@{Ef@eCfAjEBp@?rBE`EW`Ea@dEiNnv@c@`Ob@XwA`HaPnz@sKvn@uJb_AkF`h@eEjUm@vCaCrHeEhLcDzQyB`SaAfOwDfkA}Ql|Bq~@rvGmo@hiC_ZhpAsp@rvC{BfK{dAtrEuAdGqDhEmAh@yAByDHiMbj@k@|HdAv@KrCEz@Ob@u@nC_AfE`DzILpBY~AvDxC~ABd@LTLh{@zj@pPxK\\ZFF\\\\d@b@Ct@?|AMlB{Ir`@gAxFa@lDc@dII~Hp@|{@|@f{ABxDBlTPlYThGJng@BfML`KD`DPnLj@|kA?@Bn@T`K\\jF`CxRtDpZFpA@r@?lHRzETlAFVRjCZlG^`MJhGPz\\r@~pA|AhrCLnSnA`_CAfIaAju@UdCKfADjEFnIb@jGhBvJBfAJpBJnCz@vXfApWrBz_@bBtUhCnU`C`RzBjOvCvQpEfVhDnObBlHvEbQ|HhX|DtKfE`LnFnMzFpMfI`PlGbK~CdFhAuBrDuGpCaFz@{AdCkEbY_h@pBoDlA`FR\\nOfXvChFp]en@n@iAzBtDj@aAnA}BrPvYsArBc@p@i@v@uBbDmB`@yHxBuBjAqAr@fNhCzK|FdAzCr@~B~BjLDX~@dGB~@RlTMrOqFfY{@zAmN`WoAqBzAoCZi@xEwIQYuA}BsCmEc@cGjAC?eA`O@jFIAeAt@?",
+        "estimatedDatetimeOfDeparture": "2026-11-04T10:21:28.086835",
+        "estimatedDatetimeOfArrival": "2026-11-04T10:50:23.086835",
+        "details": {
+          "distances": {
+            "total": 5031,
+            "normalRoads": 2002,
+            "recommendedRoads": 3023,
+            "discouragedRoads": 5,
+            "cycleway": 2410,
+            "greenway": 9,
+            "lane": 40,
+            "livingstreet": 0,
+            "sharebusway": 145,
+            "footway": 307,
+            "pedestrian": 254,
+            "opposite": 0,
+            "steps": 0,
+            "zone30": 0,
+            "residential": 158
+          },
+          "instructions": [
+            [
+              "direction",
+              "roadName",
+              "roadLength",
+              "facility",
+              "cyclability",
+              "geometryIndex",
+              "orientation",
+              "cityNames",
+              "duration"
+            ],
+            [
+              "HEAD_ON",
+              "",
+              12,
+              "FOOTWAY",
+              4,
+              0,
+              "E",
+              "",
+              10
+            ],
+            [
+              "TURN_RIGHT",
+              "",
+              5,
+              "FOOTWAY",
+              4,
+              2,
+              "S",
+              "",
+              8
+            ],
+            [
+              "TURN_RIGHT",
+              "Rue Jean Lantier",
+              90,
+              "RESIDENTIAL",
+              4,
+              4,
+              "W",
+              "",
+              28
+            ],
+            [
+              "TURN_LEFT",
+              "Rue des Lavandières Sainte-Opportune",
+              115,
+              "LANE",
+              3,
+              6,
+              "S",
+              "",
+              34
+            ],
+            [
+              "TURN_LEFT",
+              "Quai de la Mégisserie",
+              32,
+              "SHAREBUSWAY",
+              3,
+              15,
+              "E",
+              "",
+              15
+            ],
+            [
+              "TURN_SHARP_RIGHT",
+              "Parc Rives de Seine - Georges Pompidou",
+              452,
+              "SERVICE",
+              3,
+              19,
+              "SW",
+              "",
+              149
+            ],
+            [
+              "GO_STRAIGHT",
+              "Tunnel des Tuileries",
+              859,
+              "SERVICE",
+              3,
+              36,
+              "NW",
+              "",
+              211
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai Aimé Césaire",
+              321,
+              "SERVICE",
+              3,
+              44,
+              "NW",
+              "",
+              76
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai des Tuileries",
+              288,
+              "CYCLEWAY",
+              5,
+              47,
+              "NW",
+              "",
+              69
+            ],
+            [
+              "TURN_SLIGHT_RIGHT",
+              "Quai des Tuileries",
+              17,
+              "CYCLEWAY",
+              5,
+              49,
+              "NW",
+              "",
+              4
+            ],
+            [
+              "TURN_SLIGHT_RIGHT",
+              "Place de la Concorde",
+              15,
+              "CYCLEWAY",
+              5,
+              51,
+              "N",
+              "",
+              6
+            ],
+            [
+              "TURN_LEFT",
+              "Place de la Concorde",
+              68,
+              "CYCLEWAY",
+              5,
+              53,
+              "NW",
+              "",
+              18
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "Place de la Concorde",
+              9,
+              "CYCLEWAY",
+              5,
+              55,
+              "W",
+              "",
+              3
+            ],
+            [
+              "TURN_RIGHT",
+              "Place de la Concorde",
+              18,
+              "CYCLEWAY",
+              5,
+              57,
+              "W",
+              "",
+              7
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "",
+              15,
+              "CYCLEWAY",
+              5,
+              61,
+              "SW",
+              "",
+              4
+            ],
+            [
+              "TURN_SLIGHT_RIGHT",
+              "Place de la Concorde",
+              8,
+              "CYCLEWAY",
+              5,
+              62,
+              "W",
+              "",
+              5
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "Place de la Concorde",
+              11,
+              "CYCLEWAY",
+              5,
+              64,
+              "SW",
+              "",
+              3
+            ],
+            [
+              "TURN_SLIGHT_LEFT",
+              "Pont de la Concorde",
+              169,
+              "CYCLEWAY",
+              5,
+              65,
+              "S",
+              "",
+              49
+            ],
+            [
+              "TURN_RIGHT",
+              "Quai d'Orsay",
+              1260,
+              "CYCLEWAY",
+              5,
+              74,
+              "W",
+              "",
+              328
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai Branly",
+              334,
+              "CYCLEWAY",
+              5,
+              120,
+              "W",
+              "",
+              79
+            ],
+            [
+              "GO_STRAIGHT",
+              "Quai Jacques Chirac",
+              200,
+              "CYCLEWAY",
+              5,
+              137,
+              "SW",
+              "",
+              55
+            ],
+            [
+              "TURN_LEFT",
+              "Port de la Bourdonnais",
+              6,
+              "SERVICE",
+              3,
+              146,
+              "SE",
+              "",
+              2
+            ],
+            [
+              "GO_STRAIGHT",
+              "Avenue de la Bourdonnais",
+              117,
+              "SECONDARY",
+              1,
+              147,
+              "SE",
+              "",
+              31
+            ],
+            [
+              "TURN_RIGHT",
+              "Rue de l'Université",
+              64,
+              "PEDESTRIAN",
+              4,
+              153,
+              "SW",
+              "",
+              50
+            ],
+            [
+              "TURN_LEFT",
+              "Allée Paul Deschanel",
+              81,
+              "PEDESTRIAN",
+              4,
+              157,
+              "SE",
+              "",
+              44
+            ],
+            [
+              "TURN_RIGHT",
+              "",
+              9,
+              "FOOTWAY",
+              4,
+              159,
+              "SW",
+              "",
+              12
+            ],
+            [
+              "TURN_LEFT",
+              "",
+              9,
+              "FOOTWAY",
+              4,
+              160,
+              "SE",
+              "",
+              9
+            ],
+            [
+              "TURN_RIGHT",
+              "Avenue Silvestre de Sacy",
+              44,
+              "PEDESTRIAN",
+              4,
+              162,
+              "SW",
+              "",
+              25
+            ],
+            [
+              "TURN_RIGHT",
+              "Allée Jean Paulhan",
+              57,
+              "PEDESTRIAN",
+              4,
+              163,
+              "NW",
+              "",
+              46
+            ],
+            [
+              "TURN_SHARP_LEFT",
+              "",
+              224,
+              "FOOTWAY",
+              4,
+              171,
+              "S",
+              "",
+              186
+            ],
+            [
+              "TURN_SHARP_RIGHT",
+              "",
+              27,
+              "FOOTWAY",
+              4,
+              185,
+              "SE",
+              "",
+              24
+            ],
+            [
+              "TURN_LEFT",
+              "",
+              28,
+              "FOOTWAY",
+              4,
+              188,
+              "NE",
+              "",
+              22
+            ],
+            [
+              "TURN_RIGHT",
+              "",
+              48,
+              "NONE",
+              3,
+              192,
+              "SE",
+              "",
+              108
+            ],
+            [
+              "TURN_LEFT",
+              "",
+              5,
+              "NONE",
+              3,
+              196,
+              "E",
+              "",
+              15
+            ],
+            [
+              "REACHED_YOUR_DESTINATION",
+              "",
+              0,
+              "NONE",
+              3,
+              198,
+              "N",
+              "",
+              0
+            ]
+          ],
+          "profile": "EXPERT",
+          "direction": "Tunnel des Tuileries, Quai d'Orsay",
+          "verticalGain": 8,
+          "verticalLoss": 10,
+          "calories": 120297,
+          "elevations": null,
+          "ridesets": [],
+          "averageSpeed": 15,
+          "bikeType": "TRADITIONAL"
+        },
+        "waypoints": [
+          {
+            "longitude": 2.347,
+            "latitude": 48.8584,
+            "title": "Châtelet"
+          },
+          {
+            "longitude": 2.2945,
+            "latitude": 48.8584,
+            "title": "Tour Eiffel"
+          }
+        ]
+      }
+    ],
+    "distances": {
+      "total": 5031,
+      "normalRoads": 2002,
+      "recommendedRoads": 3023,
+      "discouragedRoads": 5
+    },
+    "title": "FASTER",
+    "waypoints": [
+      {
+        "longitude": 2.347,
+        "latitude": 48.8584,
+        "title": "Châtelet"
+      },
+      {
+        "longitude": 2.2945,
+        "latitude": 48.8584,
+        "title": "Tour Eiffel"
+      }
+    ],
+    "estimatedDatetimeOfDeparture": "2026-11-04T10:21:28.086835",
+    "estimatedDatetimeOfArrival": "2026-11-04T10:50:23.086835",
+    "duration": 1735,
+    "id": "bG9jPTQ4Ljg1ODQsMi4zNDcmbG9jPTQ4Ljg1ODQsMi4yOTQ1I0VYUEVSVCNGYWxzZSNNRURJQU4jMTUjRmFsc2UjTm9uZSMyMDI2LTExLTA0IDEwOjIxOjI4LjA4NjgzNSNUUkFESVRJT05BTCMwIzAjRkFTVEVSI0ZhbHNlI0ZhbHNl"
+  }
+]
