@@ -1,12 +1,3 @@
-"""
-Trajet en Vélib de A à B. Ce fichier n'appelle aucun calculateur d'itinéraire
-lui-même : il ASSEMBLE les autres clients.
-
-    A --marche--> station A --(WAIT si 0 vélo)--> vélo --> station B --(WAIT si 0 place)--> marche --> B
-      openstreetmap.py                          geovelo.py                                 openstreetmap.py
-
-
-"""
 import math
 from datetime import datetime, timedelta
 
@@ -46,8 +37,8 @@ def _stations():
             "point": {"lat": s["lat"], "lon": s["lon"]},
             "velos": st["num_bikes_available"],
             "places": st["num_docks_available"],
-            "location": bool(st["is_renting"]),        # peut-on y PRENDRE un vélo ?
-            "retour": bool(st["is_returning"]),        # peut-on y RENDRE un vélo ?
+            "location": bool(st["is_renting"]),        
+            "retour": bool(st["is_returning"]),        
         })
     return stations
 
@@ -71,8 +62,6 @@ def _station_proche(point, stations, critere):
     if not candidates:
         return None
     return min(candidates, key=lambda s: _distance_m(point, s["point"]))
-
-
 
 def _attente(station_nom):
     """Section WAIT de 5 min à une station."""
@@ -148,4 +137,3 @@ if __name__ == "__main__":
     print(f'\n{t["duree"] // 60} min (dont {t["attente"]} s d\'attente), {len(t["sections"])} sections')
     print("modes :", " -> ".join(dict.fromkeys(s["mode"] for s in t["sections"])))
 
-    print("\nHors Paris (Lyon) :", velib({"lat": 45.76, "lon": 4.83}, tour_eiffel, datetime.now()))
