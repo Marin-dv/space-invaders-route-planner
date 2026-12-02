@@ -1,28 +1,16 @@
-from ariadne import graphql_sync, make_executable_schema, load_schema_from_path, ObjectType, QueryType, MutationType
-from flask import Flask, render_template, request, jsonify, make_response
-import json
-from werkzeug.exceptions import NotFound
-import os
-
-from bson.json_util import dumps
+from ariadne import graphql_sync, make_executable_schema, load_schema_from_path, QueryType
+from flask import Flask, request, jsonify, make_response
 
 import resolvers as r
-
-with open('{}/data/transports.json'.format("."), "r") as jsf:
-   bookings = json.load(jsf)["transports"]
-
 
 PORT = 3203
 HOST = '0.0.0.0'
 app = Flask(__name__)
 
-
-
 type_defs = load_schema_from_path('transports.graphql')
 query = QueryType()
-mutation = MutationType()
-sections.set_field('dates', r.)
-schema = make_executable_schema(type_defs, query, mutation)
+query.set_field("trajets", r.resolve_trajets)
+schema = make_executable_schema(type_defs, query)
 
 # root message
 @app.route("/", methods=['GET'])

@@ -108,14 +108,3 @@ def velo(a, b, heure_depart):
        }
     )
     
-
-
-if __name__ == "__main__":
-
-    chatelet = {"lat": 48.8584, "lon": 2.347}
-    tour_eiffel = {"lat": 48.8584, "lon": 2.2945}
-    t = velo(chatelet, tour_eiffel, datetime.now())
-    print(t["duree"] // 60, "min,", len(t["sections"]), "sections")
-    for s in t["sections"]:
-        print(f'{str(s["nomRue"]):<40} {s["duree"]:>5}s {s["distance"]:>6}m')
-    print("1er point :", t["sections"][0]["trace"][0])

@@ -212,22 +212,3 @@ def transport(a, b, heure_depart):
         "sections": sections,
     }
 
-
-if __name__ == "__main__":
-    chatelet = {"lat": 48.8584, "lon": 2.347}
-    tour_eiffel = {"lat": 48.8584, "lon": 2.2945}
-
-    t = transport(chatelet, tour_eiffel, datetime.now())
-    if t is None:
-        print("Aucun trajet")
-    else:
-        print(f'{t["duree"] // 60} min (dont {t["attente"]} s d\'attente), '
-              f'{t["heureDepart"]} -> {t["heureArrivee"]}')
-        print("somme des sections :", sum(s["duree"] for s in t["sections"]), "s  vs duree :", t["duree"], "s")
-        for s in t["sections"]:
-            detail = (f'ligne {s["ligne"]} : {s["arretDepart"]} -> {s["arretArrivee"]}'
-                      if s["ligne"] else str(s["nomRue"]))
-            print(f'  {s["mode"]:<8} {s["duree"]:>5}s  {detail}')
-
-    # Cas limites
-    print("\nHors Île-de-France :", transport({"lat": 45.76, "lon": 4.83}, tour_eiffel, datetime.now()))

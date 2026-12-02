@@ -22,5 +22,6 @@ Werkzeug==3.1.8
 flask-jwt-extended>=4.6
 requests==2.32.3
 python-dotenv
+polyline
 
 
