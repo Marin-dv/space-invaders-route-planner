@@ -12,7 +12,7 @@ import urllib.error
 from flask_jwt_extended import create_access_token, get_jwt, get_jwt_identity, JWTManager, jwt_required, set_access_cookies
 from pymongo import MongoClient
 from bson.json_util import dumps
-
+from datetime import datetime
 
 app = Flask(__name__)
 app.config["JWT_SECRET_KEY"] = "super-secret"
@@ -35,25 +35,24 @@ HOST = '0.0.0.0'
 #routes= [(lat1, long1), (lat2, long2)]
 #allInvaders is a list of GPS coordinates
 def find_route(allInvaders, route, nbInvadersLeftToSelect):
-    if nbInvadersLeftToSelect == 0 or len(allInvaders)==0:
-        return route
-    potentialNewRoutes = []
-    for j in range(len(route) - 1):
-        allRoutes_i_iplusone = []
-        for i in range(len(allInvaders)):
-            d = dist_point_line(route[j], route[j+1], allInvaders[i])
-            allRoutes_i_iplusone.append((d, i, j))
-        minRoute = min(allRoutes_i_iplusone, key=lambda t: t[0])
-        #minRoute is the smallest deviation for the section j j+1 of the current route
-        #potentialNewRoutes format: [(distance, invaderIndex, segmentIndex)]
-        potentialNewRoutes.append(minRoute)
-    minRouteTotal = min(potentialNewRoutes, key=lambda t: t[0])
-    (_, indexInvader, indexSegment) = minRouteTotal
-    #insert chosen invader into the route (in place), then remove it from AllInvaders
-    route.insert(indexSegment+1, allInvaders[indexInvader])
-    del(allInvaders[indexInvader])
-    return find_route(allInvaders, route, nbInvadersLeftToSelect-1)
-    #find the smallest deviation between all i i+1 potential new sections
+    while nbInvadersLeftToSelect > 0 and len(allInvaders) > 0:
+        potentialNewRoutes = []
+        for j in range(len(route) - 1):
+            allRoutes_i_iplusone = []
+            for i in range(len(allInvaders)):
+                d = dist_point_line(route[j], route[j+1], allInvaders[i])
+                allRoutes_i_iplusone.append((d, i, j))
+            minRoute = min(allRoutes_i_iplusone, key=lambda t: t[0])
+            #minRoute is the smallest deviation for the section j j+1 of the current route
+            #potentialNewRoutes format: [(distance, invaderIndex, segmentIndex)]
+            potentialNewRoutes.append(minRoute)
+        minRouteTotal = min(potentialNewRoutes, key=lambda t: t[0])
+        (_, indexInvader, indexSegment) = minRouteTotal
+        #insert chosen invader into the route (in place), then remove it from AllInvaders
+        route.insert(indexSegment+1, allInvaders[indexInvader])
+        del(allInvaders[indexInvader])
+        nbInvadersLeftToSelect -= 1
+    return route
 
 #set a list of invaders as found
 @app.route("/done/<userid>", methods=['POST'])
@@ -87,14 +86,23 @@ def travel():
     req = request.get_json(silent=True)
     if not req:
         return make_response(jsonify({"error":"Missing params 1"}),400)
-    startLat = req["startLat"]
-    startLong = req["startLong"]
-    endLat = req["endLat"]
-    endLong = req["endLong"]
-    nbSpaceInvaders = req["nbSpaceInvaders"]
-    if None in [startLat, startLong, endLat, endLong, nbSpaceInvaders]:
-        return make_response(jsonify({"error":"Missing params 2"}),400)
-    midPoint = midpoint_gps_coords((startLat, startLong), (endLat, endLong))
+    try:
+        startLat = req["startLat"]
+        startLong = req["startLong"]
+        endLat = req["endLat"]
+        endLong = req["endLong"]
+        nbSpaceInvaders = req["nbSpaceInvaders"]
+        if None in [startLat, startLong, endLat, endLong, nbSpaceInvaders]:
+            return make_response(jsonify({"error":"Missing params 2"}),400)
+        #accept numbers or strings, with a dot or a comma as decimal separator
+        startLat, startLong, endLat, endLong = (
+            float(str(v).replace(",", ".")) for v in (startLat, startLong, endLat, endLong))
+        nbSpaceInvaders = int(str(nbSpaceInvaders))
+        if nbSpaceInvaders < 0:
+            raise ValueError("nbSpaceInvaders must be positive")
+        midPoint = midpoint_gps_coords((startLat, startLong), (endLat, endLong))
+    except (KeyError, TypeError, ValueError):
+        return make_response(jsonify({"error":"Missing or invalid params"}),400)
     radius = distance_m(midPoint, (startLat, startLong))
     payload = {
             "lat": midPoint[0],
@@ -109,23 +117,47 @@ def travel():
         return make_response(jsonify({"error":"Invaders service unavailable: %s" % e}),502)
     spaceInvadersCoords = [(i["lat"], i["lon"]) for i in spaceInvaders]
     route = find_route(spaceInvadersCoords, [(startLat, startLong), (endLat, endLong)], nbSpaceInvaders)
-    finalRoute = []
-    for i in range(len(route)-1):
-        payload = {
-            Query trajets(couples: [route[i], route[i+1]]){
-                best {}
+    query = """
+    query Trajet($couple: CoupleInput!, $depart: String) {
+        trajet(couple: $couple, depart: $depart) {
+            best {
+                mode
+                heureDepart
+                heureArrivee
+                duree
+                attente
+                sections {
+                    mode
+                    duree
+                    distance
+                    trace { lat lon }
+                    nomRue
+                    ligne
+                    arretDepart
+                    arretArrivee
+                }
             }
         }
+    }
+    """
+    finalRoute = []
+    depart = datetime.now().replace(microsecond=0).isoformat()
+    for i in range(len(route) - 1):
+        a, b = route[i], route[i+1]
+        couple = {"a": {"lat": a[0], "lon": a[1]}, "b": {"lat": b[0], "lon": b[1]}}
+        payload = {"query": query, "variables": {"couple": couple, "depart": depart}}
         finalRouteReq = urllib.request.Request(f"{APITRANSPORT_URL}/graphql", data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method='POST')
         try:
             with urllib.request.urlopen(finalRouteReq) as resp:
-                finalRouteSegment = json.load(resp)
-                finalRoute.append(finalRouteSegment)
+                result = json.load(resp)
         except urllib.error.URLError as e:
-            return make_response(jsonify({"error":"API Transports service unavailable: %s" % e}),502)    
+            return make_response(jsonify({"error":"API Transports service unavailable: %s" % e}),502)
+        if result.get("errors"):
+            return make_response(jsonify({"error": result["errors"]}), 502)
+        depart = result["data"]["trajet"]["best"]["heureArrivee"]
+        finalRoute.append(result["data"]["trajet"])
     
     return jsonify(finalRoute)
-
 if __name__ == "__main__":
     #p = sys.argv[1]
     print("Server running in port %s"%(PORT))

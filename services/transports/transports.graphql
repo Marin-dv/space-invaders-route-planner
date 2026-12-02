@@ -9,7 +9,7 @@ input CoupleInput {
 }
 
 type Query {
-    trajets(couple: CoupleInput!, depart: String): Itineraire!
+    trajet(couple: CoupleInput!, depart: String): Itineraire!
 }
 
 type Point {
