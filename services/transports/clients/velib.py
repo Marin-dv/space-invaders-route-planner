@@ -9,7 +9,7 @@ from clients.geovelo import velo
 GBFS = "https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole"
 TIMEOUT = 10
 
-ATTENTE_VELIB = 300          # 5 min si la station n'a pas de vélo / pas de place (
+ATTENTE_VELIB = 300          # 5 min si la station n'a pas de vélo / pas de place 
 DISTANCE_MAX_STATION = 1000  
 
 
@@ -123,17 +123,4 @@ def velib(a, b, heure_depart):
     }
 
 
-if __name__ == "__main__":
-    notre_dame = {"lat": 48.8530, "lon": 2.3499}
-    tour_eiffel = {"lat": 48.8584, "lon": 2.2945}
-
-    stations = _stations()
-    s_a = _station_proche(notre_dame, stations, "location")
-    s_b = _station_proche(tour_eiffel, stations, "retour")
-    print(f'Station départ  : {s_a["nom"]} ({s_a["velos"]} vélos, à {_distance_m(notre_dame, s_a["point"]):.0f} m)')
-    print(f'Station arrivée : {s_b["nom"]} ({s_b["places"]} places, à {_distance_m(tour_eiffel, s_b["point"]):.0f} m)')
-
-    t = velib(notre_dame, tour_eiffel, datetime.now())
-    print(f'\n{t["duree"] // 60} min (dont {t["attente"]} s d\'attente), {len(t["sections"])} sections')
-    print("modes :", " -> ".join(dict.fromkeys(s["mode"] for s in t["sections"])))
 

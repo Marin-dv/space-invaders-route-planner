@@ -1,0 +1,87 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-01T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v8.0.0",
+  "resources": [
+    {
+      "_id": "wrk_transports",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Space Invaders - Transports",
+      "description": "Service GraphQL transports (marche / transport / velib / best)",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_transports",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:3203"
+      }
+    },
+    {
+      "_id": "fld_cas_normaux",
+      "_type": "request_group",
+      "parentId": "wrk_transports",
+      "name": "Trajets",
+      "description": ""
+    },
+    {
+      "_id": "req_00_home",
+      "_type": "request",
+      "parentId": "wrk_transports",
+      "name": "0. Accueil (le serveur tourne ?)",
+      "description": "GET / : doit renvoyer 'Welcome to the transports service!'",
+      "method": "GET",
+      "url": "{{ _.base_url }}/",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_02",
+      "_type": "request",
+      "parentId": "fld_cas_normaux",
+      "name": "1. Trajet détaillé (sections)",
+      "description": "Même trajet avec toutes les sections : rues, lignes, arrêts, attentes.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\"query\": \"query TrajetsDetailles($couples: [CoupleInput!]!, $depart: String) {\\n  trajets(couples: $couples, depart: $depart) {\\n    a { lat lon }\\n    b { lat lon }\\n    best      { ...TrajetDetaille }\\n    marche    { ...TrajetDetaille }\\n    transport { ...TrajetDetaille }\\n    velib     { ...TrajetDetaille }\\n  }\\n}\\n\\nfragment TrajetDetaille on Trajet {\\n  mode heureDepart heureArrivee duree attente\\n  sections { mode duree distance nomRue ligne arretDepart arretArrivee }\\n}\\n\", \"variables\": {\"couples\": [{\"a\": {\"lat\": 48.853, \"lon\": 2.3499}, \"b\": {\"lat\": 48.8584, \"lon\": 2.2945}}]}}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_17",
+      "_type": "request",
+      "parentId": "fld_cas_normaux",
+      "name": "2. Format brut (comme le service Itinéraire)",
+      "description": "Format JSON brut, comme l'enverra le service Itinéraire avec requests.post(json=...).",
+      "method": "POST",
+      "url": "{{ _.base_url }}/graphql",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"query\": \"{ trajets(couples: [{a: {lat: 48.853, lon: 2.3499}, b: {lat: 48.8584, lon: 2.2945}}]) { best { mode duree heureArrivee } } }\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    }
+  ]
+}

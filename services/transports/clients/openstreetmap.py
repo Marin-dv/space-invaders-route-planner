@@ -75,18 +75,7 @@ def marche(a, b, heure_depart):
         "heureDepart": heure_depart.isoformat(),
         "heureArrivee": heure_arrivee.isoformat(),
         "duree": duree,
+        "attente": 0,
         "sections": _sections(route),
       })
-
-
-
-
-if __name__ == "__main__":
-
-    notre_dame = {"lat": 48.8530, "lon": 2.3499}
-    tour_eiffel = {"lat": 48.8584, "lon": 2.2945}
-    t = marche(notre_dame, tour_eiffel, datetime.now())
-    print(t["duree"] // 60, "min,", len(t["sections"]), "sections"if len(t["sections"])>1 else "section")
-    for s in t["sections"]:
-        print(f'{str(s["nomRue"]):<35}')
 

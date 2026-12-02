@@ -1,11 +1,3 @@
-"""
-Client Geovelo (via PRIM / IDFM) : calcule un trajet À VÉLO entre deux points.
-Utilisé par clients/velib.py pour le morceau station A -> station B.
-
-Format des points en entrée : {"lat": 48.85, "lon": 2.34}  (comme PointInput du schéma)
-Format renvoyé            : un dict qui a la forme du type GraphQL `Trajet`
-
-"""
 import os
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -25,9 +17,6 @@ TIMEOUT = 10
 
 
 def _body(a, b):
-    """
-    Construit le corps JSON de la requête POST.
-    """
     return ({
          "waypoints": [
            {"latitude": a["lat"], "longitude": a["lon"], "title": "depart"},
@@ -39,9 +28,6 @@ def _body(a, b):
 
 
 def _route(a, b):
-    """
-    Appelle Geovelo et renvoie le premier trajet de la réponse.
-    """
     r = requests.post(URL, headers=HEADERS, params=PARAMS, json=_body(a, b), timeout=TIMEOUT)
     r.raise_for_status()
     data = r.json()
@@ -53,10 +39,6 @@ def _route(a, b):
 
 
 def _sections(route):
-    """
-    Transforme UNE route Geovelo en liste de sections (forme du type GraphQL `Section`),
-    une section par instruction (= par rue), comme pour OSRM.
-    """
     sections = []
     sec = route["sections"][0]
     points = polyline.decode(sec["geometry"], 6)
@@ -85,12 +67,6 @@ def _sections(route):
 
 
 def velo(a, b, heure_depart):
-    """
-    Trajet à vélo de a vers b.
-    heure_depart : un objet datetime (PAS une chaîne).
-    Renvoie un dict de la forme du type `Trajet`.
-    """
-    
     route = _route(a, b)
 
     duree = route["duration"]
@@ -108,14 +84,3 @@ def velo(a, b, heure_depart):
        }
     )
     
-
-
-if __name__ == "__main__":
-
-    chatelet = {"lat": 48.8584, "lon": 2.347}
-    tour_eiffel = {"lat": 48.8584, "lon": 2.2945}
-    t = velo(chatelet, tour_eiffel, datetime.now())
-    print(t["duree"] // 60, "min,", len(t["sections"]), "sections")
-    for s in t["sections"]:
-        print(f'{str(s["nomRue"]):<40} {s["duree"]:>5}s {s["distance"]:>6}m')
-    print("1er point :", t["sections"][0]["trace"][0])
