@@ -7,7 +7,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 # copy the app files and directories
 COPY services/transports/ .
-# start user.py when the container is started
-CMD ["python", "transports.py"]
 #port
 EXPOSE 3203
+
+CMD ["python", "transports.py"]

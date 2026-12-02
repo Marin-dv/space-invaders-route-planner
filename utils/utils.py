@@ -59,7 +59,7 @@ def midpoint_gps_coords(p1, p2):
     Returns (lat, lon) in degrees.
     """
     def to_vec(lat, lon):
-        la, lo = math.radians(lat), math.radians(lon)
+        la, lo = math.radians(int(lat)), math.radians(int(lon))
         return (math.cos(la)*math.cos(lo), math.cos(la)*math.sin(lo), math.sin(la))
 
     x1, y1, z1 = to_vec(*p1)

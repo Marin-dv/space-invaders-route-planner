@@ -12,7 +12,7 @@ import urllib.error
 from flask_jwt_extended import create_access_token, get_jwt, get_jwt_identity, JWTManager, jwt_required, set_access_cookies
 from pymongo import MongoClient
 from bson.json_util import dumps
-
+from datetime import datetime
 
 app = Flask(__name__)
 app.config["JWT_SECRET_KEY"] = "super-secret"
@@ -109,23 +109,47 @@ def travel():
         return make_response(jsonify({"error":"Invaders service unavailable: %s" % e}),502)
     spaceInvadersCoords = [(i["lat"], i["lon"]) for i in spaceInvaders]
     route = find_route(spaceInvadersCoords, [(startLat, startLong), (endLat, endLong)], nbSpaceInvaders)
-    finalRoute = []
-    for i in range(len(route)-1):
-        payload = {
-            Query trajets(couples: [route[i], route[i+1]]){
-                best {}
+    query = """
+    query Trajets($couple: CoupleInput!, $depart: String) {
+        trajets(couples: $couple) {
+            best {
+                mode
+                heureDepart
+                heureArrivee
+                duree
+                attente
+                sections {
+                    mode
+                    duree
+                    distance
+                    trace { lat lon }
+                    nomRue
+                    ligne
+                    arretDepart
+                    arretArrivee
+                }
             }
         }
+    }
+    """
+    finalRoute = []
+    depart = datetime.now().replace(microsecond=0)
+    for i in range(len(route) - 1):
+        a, b = route[i], route[i+1]
+        couple = {"a": {"lat": a[0], "lon": a[1]}, "b": {"lat": b[0], "lon": b[1]}}
+        payload = {"query": query, "variables": {"couple": couple, "depart": depart}}
         finalRouteReq = urllib.request.Request(f"{APITRANSPORT_URL}/graphql", data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method='POST')
         try:
             with urllib.request.urlopen(finalRouteReq) as resp:
-                finalRouteSegment = json.load(resp)
-                finalRoute.append(finalRouteSegment)
+                result = json.load(resp)
         except urllib.error.URLError as e:
-            return make_response(jsonify({"error":"API Transports service unavailable: %s" % e}),502)    
+            return make_response(jsonify({"error":"API Transports service unavailable: %s" % e}),502)
+        if result.get("errors"):
+            return make_response(jsonify({"error": result["errors"]}), 502)
+        depart = result["data"]["trajets"][0]["heureArrivee"]
+        finalRoute.append(result["data"]["trajets"][0])
     
     return jsonify(finalRoute)
-
 if __name__ == "__main__":
     #p = sys.argv[1]
     print("Server running in port %s"%(PORT))
