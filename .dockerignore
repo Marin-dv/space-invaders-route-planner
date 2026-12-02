@@ -1,0 +1,5 @@
+# never put secrets or local junk inside the images
+**/.env
+**/__pycache__
+venv/
+.git/
