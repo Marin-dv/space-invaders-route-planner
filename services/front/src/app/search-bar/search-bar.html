@@ -1,14 +1,61 @@
+<section class="route-page" aria-labelledby="route-title">
+  <h2 id="route-title">Plan your route</h2>
 
-<form>
-    <div class="grid gap-6 mb-6 md:grid-cols-2">
-        <div>
-            <label for="first_name" class="block mb-2.5 text-sm font-semibold text-heading">Départ</label>
-            <input type="text" id="first_name" class="bg-[#FFFFFF] border border-[#e5e7eb] text-heading text-sm rounded-xl focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs placeholder:text-body text-[#525D6C]" placeholder="Commencez à taper une adresse..." required />
-        </div>
-        <div>
-            <label for="first_name" class="block mb-2.5 text-sm font-semibold text-heading">Arrivée</label>
-            <input type="text" id="first_name" class="bg-[#FFFFFF] border border-[#e5e7eb] text-heading text-sm rounded-xl focus:ring-brand focus:border-brand block w-full px-3 py-2.5 shadow-xs placeholder:text-body text-[#525D6C]" placeholder="Commencez à taper une adresse..." required />
-        </div>
-      </div>
-</form>
+  <div class="route-fields">
+    <div class="route-field" role="group" aria-labelledby="departure-label">
+      <span class="field-label" id="departure-label">Départ</span>
+      <div #departureAutocomplete class="autocomplete-host"></div>
+    </div>
 
+    <div class="route-field" role="group" aria-labelledby="arrival-label">
+      <span class="field-label" id="arrival-label">Arrivée</span>
+      <div #arrivalAutocomplete class="autocomplete-host"></div>
+    </div>
+
+    <div class="route-field">
+      <label class="field-label" for="invader-count">Number of Invaders</label>
+      <input
+        #invaderCountInput
+        id="invader-count"
+        class="invader-count-input"
+        type="number"
+        min="1"
+        step="1"
+        [value]="invaderCount()"
+        (input)="updateInvaderCount(invaderCountInput.valueAsNumber)"
+      />
+    </div>
+  </div>
+
+  <p class="selection-error" *ngIf="selectionError()" role="status">{{ selectionError() }}</p>
+
+  <p class="map-hint">{{ mapHint }}</p>
+
+  <div class="map-container" aria-label="Route map">
+    <google-map
+      #routeMap
+      height="100%"
+      width="100%"
+      [center]="center()"
+      [zoom]="zoom()"
+      [options]="mapOptions"
+    >
+      <map-marker
+        *ngIf="departurePosition() as position"
+        [position]="position"
+        [title]="departureAddress()"
+        [options]="departureMarkerOptions"
+      ></map-marker>
+      <map-marker
+        *ngIf="arrivalPosition() as position"
+        [position]="position"
+        [title]="arrivalAddress()"
+        [options]="arrivalMarkerOptions"
+      ></map-marker>
+    </google-map>
+    <div class="map-empty" *ngIf="!departurePosition() && !arrivalPosition()">
+      Select a departure and arrival to show them on the map.
+    </div>
+  </div>
+</section>
+                                                    

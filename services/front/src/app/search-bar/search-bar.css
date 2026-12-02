@@ -1,0 +1,107 @@
+.map-container {
+  position: relative;
+  height: 440px;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #f3f3f3;
+}
+
+.route-page h2 {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.route-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 180px;
+  gap: 16px;
+  max-width: 980px;
+  margin-bottom: 18px;
+}
+
+.route-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.autocomplete-host {
+  min-width: 0;
+  padding: 1px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.autocomplete-host:focus-within {
+  border-color: #555;
+}
+
+.invader-count-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  color: #222;
+  background: #fff;
+  font: inherit;
+}
+
+.invader-count-input:focus {
+  border-color: #555;
+  outline: 1px solid #555;
+}
+
+.field-label {
+  display: inline-flex;
+  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.selection-error {
+  margin: 0 0 16px;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.map-hint {
+  margin: 22px 0 8px;
+  color: #666;
+  font-size: 13px;
+}
+
+.map-container google-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.map-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #666;
+  background: rgb(255 255 255 / 75%);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .route-fields {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .map-container {
+    height: 360px;
+  }
+}

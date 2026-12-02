@@ -20,6 +20,9 @@ Angular CLI includes powerful code scaffolding tools. To generate a new componen
 ng generate component component-name
 ```
 
+The app bootstraps through `AppModule`; feature modules declare and export their components.
+Declare new components in the appropriate module rather than importing them into a standalone component.
+
 For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
 
 ```bash
