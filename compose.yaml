@@ -65,3 +65,12 @@ services:
         condition: service_healthy
       mongo-express:
         condition: service_started
+
+  transport:
+    build:
+      context: .
+      dockerfile: ./services/transports/Dockerfile
+    env_file:
+      - ./services/transports/.env
+    ports:
+      - 3203:3203
