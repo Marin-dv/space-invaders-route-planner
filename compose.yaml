@@ -24,6 +24,20 @@ services:
       ME_CONFIG_MONGODB_URL: mongodb://root:example@mongo:27017/
       ME_CONFIG_BASICAUTH: false
 
+  calculitineraire:
+    build:
+      context: .
+      dockerfile: ./services/calculItinéraire/Dockerfile
+    environment:
+      USERS_URL: http://users:3202
+      INVADERS_URL: http://invaders:3201
+      APITRANSPORT_URL : http://transport:3203
+    ports:
+      - 3200:3200
+    depends_on:
+      - users
+      - invaders
+
   users:
     build:
       context: .

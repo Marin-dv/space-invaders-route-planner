@@ -1,15 +1,14 @@
 import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  #project root
 
-from utils.utils import dist_point_line, midpoint_gps_coords, distance_m
-from .utils.utils import dist_point_line, midpoint_gps_coords, distance_m
+from utils import dist_point_line, midpoint_gps_coords, distance_m
 from flask import Flask, request, jsonify, make_response
 import json
 from werkzeug.exceptions import NotFound
 from pymongo import MongoClient
 from bson.json_util import dumps
-import urllib
+import os
+import urllib.request
+import urllib.error
 from flask_jwt_extended import create_access_token, get_jwt, get_jwt_identity, JWTManager, jwt_required, set_access_cookies
 from pymongo import MongoClient
 from bson.json_util import dumps
@@ -23,6 +22,9 @@ app.config["JWT_COOKIE_CSRF_PROTECT"] = False
 jwt = JWTManager(app)
 
 PORT = 3200
+INVADERS_URL = os.getenv("INVADERS_URL", "http://127.0.0.1:3201")
+USERS_URL = os.getenv("USERS_URL", "http://127.0.0.1:3202")
+APITRANSPORT_URL = os.getenv("APITRANSPORT_URL", "http://127.0.0.1:3203")
 HOST = '0.0.0.0'
 
 #find coordinates of the n best spaceInvaders to go through
@@ -55,31 +57,43 @@ def find_route(allInvaders, route, nbInvadersLeftToSelect):
 
 #set a list of invaders as found
 @app.route("/done/<userid>", methods=['POST'])
-@jwt_required
+@jwt_required()
 def done(userid):
     current_user = get_jwt_identity()
     if current_user == userid or get_jwt().get("admin", False):
-        req = request.get_json()
-        invaders_found = req["invaders_found"]
-        payload= {
-            "invaders_found": invaders_found
-        }
-        response = urllib.request.Request(f"http://127.0.0.1:3202/account/{current_user}", data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method='PUT')
-        return jsonify(response)
-    return jsonify(jsonify({"error":"Action not authorized"}),403)
+        req = request.get_json(silent=True)
+        if not req or "invaders_found" not in req:
+            return make_response(jsonify({"error":"Missing params"}),400)
+        payload = {"invaders_found": req["invaders_found"]}
+        put = urllib.request.Request(
+            f"{USERS_URL}/account/{userid}",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json",
+                     #forward the credentials, whether the JWT came in a header or in a cookie
+                     "Authorization": request.headers.get("Authorization", ""),
+                     "Cookie": request.headers.get("Cookie", "")},
+            method='PUT')
+        try:
+            with urllib.request.urlopen(put) as resp:
+                return make_response(jsonify(json.load(resp)), resp.status)
+        except urllib.error.HTTPError as e:
+            return make_response(e.read(), e.code, {"Content-Type": "application/json"})
+    return make_response(jsonify({"error":"Action not authorized"}),403)
 
 
 # root message
 @app.route("/travel", methods=['GET'])
 def travel():
-    req = request.get_json()
+    req = request.get_json(silent=True)
+    if not req:
+        return make_response(jsonify({"error":"Missing params 1"}),400)
     startLat = req["startLat"]
     startLong = req["startLong"]
     endLat = req["endLat"]
     endLong = req["endLong"]
     nbSpaceInvaders = req["nbSpaceInvaders"]
-    if not startLat or not startLong or not endLat or not endLong or not nbSpaceInvaders:
-        return make_response(jsonify({"error":"Missing params"}),500)
+    if None in [startLat, startLong, endLat, endLong, nbSpaceInvaders]:
+        return make_response(jsonify({"error":"Missing params 2"}),400)
     midPoint = midpoint_gps_coords((startLat, startLong), (endLat, endLong))
     radius = distance_m(midPoint, (startLat, startLong))
     payload = {
@@ -87,11 +101,30 @@ def travel():
             "lon": midPoint[1],
             "rayon": radius
         }
-    spaceInvaders = urllib.request.Request("http://127.0.0.1:3201/inCircle", data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method='GET')
-    
-    spaceInvadersCoords = [(i["lat"], i["long"]) for i in spaceInvaders["spaceInvaders"]]
+    invadersReq = urllib.request.Request(f"{INVADERS_URL}/invaders/inCircle", data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method='POST')
+    try:
+        with urllib.request.urlopen(invadersReq) as resp:
+            spaceInvaders = json.load(resp)
+    except urllib.error.URLError as e:
+        return make_response(jsonify({"error":"Invaders service unavailable: %s" % e}),502)
+    spaceInvadersCoords = [(i["lat"], i["lon"]) for i in spaceInvaders]
     route = find_route(spaceInvadersCoords, [(startLat, startLong), (endLat, endLong)], nbSpaceInvaders)
-    return jsonify(route)
+    finalRoute = []
+    for i in range(len(route)-1):
+        payload = {
+            Query trajets(couples: [route[i], route[i+1]]){
+                best {}
+            }
+        }
+        finalRouteReq = urllib.request.Request(f"{APITRANSPORT_URL}/graphql", data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method='POST')
+        try:
+            with urllib.request.urlopen(finalRouteReq) as resp:
+                finalRouteSegment = json.load(resp)
+                finalRoute.append(finalRouteSegment)
+        except urllib.error.URLError as e:
+            return make_response(jsonify({"error":"API Transports service unavailable: %s" % e}),502)    
+    
+    return jsonify(finalRoute)
 
 if __name__ == "__main__":
     #p = sys.argv[1]

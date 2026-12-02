@@ -17,7 +17,7 @@ jwt = JWTManager(app)
 PORT = 3202
 HOST = '0.0.0.0'
 
-client = MongoClient("mongodb://root:example@mongo-user:27017/?authSource=admin")
+client = MongoClient("mongodb://root:example@mongo:27017/?authSource=admin")
 db = client["users"]
 collection = db["users"]
 
@@ -73,7 +73,7 @@ def allAccounts():
 #get my account info
 @app.route("/account/<userid>", methods=['GET'])
 @jwt_required()
-def account(userid):
+def get_account(userid):
    current_user = get_jwt_identity()
    if current_user == userid or get_jwt().get("admin", False):
       user = collection.find_one({"id": str(userid)}, {"_id": 0})
@@ -86,7 +86,7 @@ def account(userid):
 #update user, only admins can change admin status
 @app.route("/account/<userid>", methods=['PUT'])
 @jwt_required()
-def account(userid):
+def put_account(userid):
    current_user = get_jwt_identity()
    is_admin = get_jwt().get("admin", False)
    if current_user == userid or is_admin:
@@ -101,9 +101,14 @@ def account(userid):
          newvalues["name"] = req["name"]
       if "admin" in req and is_admin:
          newvalues["admin"] = req["admin"]
+      update = {"$set": newvalues}
       if "invaders_found" in req:
-         newvalues["invaders_found"] = user["invaders_found"].append(req["invaders_found"])
-      if collection.update_one({"id": str(userid)}, {"$set": newvalues}).matched_count == 0:
+         #add the new invaders to the existing list, without duplicates
+         found = req["invaders_found"]
+         if not isinstance(found, list):
+            found = [found]
+         update["$addToSet"] = {"invaders_found": {"$each": found}}
+      if collection.update_one({"id": str(userid)}, update).matched_count == 0:
          return make_response(jsonify({"error":"Update failed!"}),500)
       return make_response(jsonify(collection.find_one({"id": str(userid)}, {"_id": 0})),200)
    return make_response(jsonify({"error":"Action not authorized"}),403)
@@ -112,7 +117,7 @@ def account(userid):
 #delete user
 @app.route("/account/<userid>", methods=['DELETE'])
 @jwt_required()
-def account(userid):
+def delete_account(userid):
    current_user = get_jwt_identity()
    if current_user == userid or get_jwt().get("admin", False):
       user = collection.find_one({"id": str(userid)}, {"_id": 0})
