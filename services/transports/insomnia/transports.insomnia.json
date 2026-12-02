@@ -46,12 +46,12 @@
       "_type": "request",
       "parentId": "fld_cas_normaux",
       "name": "1. Trajet détaillé (sections)",
-      "description": "Même trajet avec toutes les sections : rues, lignes, arrêts, attentes.",
+      "description": "Notre-Dame -> Tour Eiffel. Ajouter \"depart\": \"2026-12-03T08:30:00\" dans les variables pour fixer l'heure.",
       "method": "POST",
       "url": "{{ _.base_url }}/graphql",
       "body": {
         "mimeType": "application/graphql",
-        "text": "{\"query\": \"query TrajetsDetailles($couples: [CoupleInput!]!, $depart: String) {\\n  trajets(couples: $couples, depart: $depart) {\\n    a { lat lon }\\n    b { lat lon }\\n    best      { ...TrajetDetaille }\\n    marche    { ...TrajetDetaille }\\n    transport { ...TrajetDetaille }\\n    velib     { ...TrajetDetaille }\\n  }\\n}\\n\\nfragment TrajetDetaille on Trajet {\\n  mode heureDepart heureArrivee duree attente\\n  sections { mode duree distance nomRue ligne arretDepart arretArrivee }\\n}\\n\", \"variables\": {\"couples\": [{\"a\": {\"lat\": 48.853, \"lon\": 2.3499}, \"b\": {\"lat\": 48.8584, \"lon\": 2.2945}}]}}"
+        "text": "{\"query\": \"query TrajetDetaille($couple: CoupleInput!, $depart: String) {\\n  trajet(couple: $couple, depart: $depart) {\\n    a { lat lon }\\n    b { lat lon }\\n    best      { ...TrajetDetaille }\\n    marche    { ...TrajetDetaille }\\n    transport { ...TrajetDetaille }\\n    velib     { ...TrajetDetaille }\\n  }\\n}\\n\\nfragment TrajetDetaille on Trajet {\\n  mode heureDepart heureArrivee duree attente\\n  sections { mode duree distance nomRue ligne arretDepart arretArrivee }\\n}\\n\", \"variables\": {\"couple\": {\"a\": {\"lat\": 48.853, \"lon\": 2.3499}, \"b\": {\"lat\": 48.8584, \"lon\": 2.2945}}}}"
       },
       "headers": [
         {
@@ -67,12 +67,12 @@
       "_type": "request",
       "parentId": "fld_cas_normaux",
       "name": "2. Format brut (comme le service Itinéraire)",
-      "description": "Format JSON brut, comme l'enverra le service Itinéraire avec requests.post(json=...).",
+      "description": "JSON brut envoyé par le service Itinéraire. Pour le couple suivant : depart = data.trajet.best.heureArrivee de cette réponse.",
       "method": "POST",
       "url": "{{ _.base_url }}/graphql",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"query\": \"{ trajets(couples: [{a: {lat: 48.853, lon: 2.3499}, b: {lat: 48.8584, lon: 2.2945}}]) { best { mode duree heureArrivee } } }\"\n}"
+        "text": "{\n  \"query\": \"query($couple: CoupleInput!, $depart: String) { trajet(couple: $couple, depart: $depart) { best { mode heureDepart heureArrivee duree } } }\",\n  \"variables\": {\n    \"couple\": {\n      \"a\": {\n        \"lat\": 48.853,\n        \"lon\": 2.3499\n      },\n      \"b\": {\n        \"lat\": 48.8584,\n        \"lon\": 2.2945\n      }\n    },\n    \"depart\": \"2026-12-03T08:30:00\"\n  }\n}"
       },
       "headers": [
         {

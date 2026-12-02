@@ -110,8 +110,8 @@ def travel():
     spaceInvadersCoords = [(i["lat"], i["lon"]) for i in spaceInvaders]
     route = find_route(spaceInvadersCoords, [(startLat, startLong), (endLat, endLong)], nbSpaceInvaders)
     query = """
-    query Trajets($couple: CoupleInput!, $depart: String) {
-        trajets(couples: $couple) {
+    query Trajet($couple: CoupleInput!, $depart: String) {
+        trajet(couple: $couple, depart: $depart) {
             best {
                 mode
                 heureDepart
@@ -133,7 +133,7 @@ def travel():
     }
     """
     finalRoute = []
-    depart = datetime.now().replace(microsecond=0)
+    depart = datetime.now().replace(microsecond=0).isoformat()
     for i in range(len(route) - 1):
         a, b = route[i], route[i+1]
         couple = {"a": {"lat": a[0], "lon": a[1]}, "b": {"lat": b[0], "lon": b[1]}}
@@ -146,8 +146,8 @@ def travel():
             return make_response(jsonify({"error":"API Transports service unavailable: %s" % e}),502)
         if result.get("errors"):
             return make_response(jsonify({"error": result["errors"]}), 502)
-        depart = result["data"]["trajets"][0]["heureArrivee"]
-        finalRoute.append(result["data"]["trajets"][0])
+        depart = result["data"]["trajet"]["best"]["heureArrivee"]
+        finalRoute.append(result["data"]["trajet"])
     
     return jsonify(finalRoute)
 if __name__ == "__main__":
