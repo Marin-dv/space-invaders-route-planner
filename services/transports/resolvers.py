@@ -27,26 +27,18 @@ def _calculer(nom, fonction, a, b, heure):
         return None
 
 
-def resolve_trajets(_, info, couples, depart=None):
+def resolve_trajet(_, info, couple, depart=None):
     if depart:
         heure = datetime.fromisoformat(depart)
     else:
         heure = datetime.now().replace(microsecond=0)
 
-    resultats = []
-    for i, couple in enumerate(couples, start=1):
-        a, b = couple["a"], couple["b"]
+    a, b = couple["a"], couple["b"]
+    trajets = {nom: _calculer(nom, f, a, b, heure) for nom, f in MODES.items()}
 
-        trajets = {nom: _calculer(nom, f, a, b, heure) for nom, f in MODES.items()}
+    possibles = [t for t in trajets.values() if t is not None]
+    if not possibles:
+        raise Exception("Aucun trajet trouvé pour ce couple")
 
-        possibles = [t for t in trajets.values() if t is not None]
-        if not possibles:
-            raise Exception(f"Aucun trajet trouvé pour le couple n°{i}")
-
-        best = min(possibles, key=lambda t: datetime.fromisoformat(t["heureArrivee"]))
-
-        resultats.append({"a": a, "b": b, **trajets, "best": best})
-
-        heure = datetime.fromisoformat(best["heureArrivee"])
-
-    return resultats
+    best = min(possibles, key=lambda t: datetime.fromisoformat(t["heureArrivee"]))
+    return {"a": a, "b": b, **trajets, "best": best}

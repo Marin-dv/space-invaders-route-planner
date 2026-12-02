@@ -9,7 +9,7 @@ app = Flask(__name__)
 
 type_defs = load_schema_from_path('transports.graphql')
 query = QueryType()
-query.set_field("trajets", r.resolve_trajets)
+query.set_field("trajet", r.resolve_trajet)
 schema = make_executable_schema(type_defs, query)
 
 @app.route("/", methods=['GET'])
