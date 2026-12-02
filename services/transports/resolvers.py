@@ -1,9 +1,4 @@
 """
-Resolvers GraphQL du service transports.
-
-Query :
-    trajets(couples: [CoupleInput!]!, depart: String): [Itineraire!]!
-
 Pour chaque couple (a, b), dans l'ordre :
     1. calcule les 3 modes (marche, transport, velib) en partant de `heure`
     2. best = le mode qui arrive le plus tôt
@@ -24,10 +19,6 @@ MODES = {
 
 
 def _calculer(nom, fonction, a, b, heure):
-    """
-    Appelle un client. S'il plante (API en panne, clé refusée, timeout...),
-    on renvoie None pour CE mode : les autres modes continuent de répondre.
-    """
     try:
         return fonction(a, b, heure)
     except Exception:
@@ -50,8 +41,6 @@ def resolve_trajets(_, info, couples, depart=None):
 
         possibles = [t for t in trajets.values() if t is not None]
         if not possibles:
-            # Sans aucun trajet, on ne connaît pas l'heure d'arrivée en b :
-            # impossible de calculer les couples suivants.
             raise Exception(f"Aucun trajet trouvé pour le couple n°{i}")
 
         best = min(possibles, key=lambda t: datetime.fromisoformat(t["heureArrivee"]))

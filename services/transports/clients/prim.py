@@ -75,13 +75,11 @@ def _journeys(a, b, heure_depart):
         "to": _point_navitia(b),
         "datetime": _heure_navitia(heure_depart),
         "datetime_represents": "departure",   # on donne une heure de DÉPART
-        "data_freshness": "realtime",         # retards / perturbations en temps réel
+        "data_freshness": "realtime",
         "direct_path": "none",                # pas de trajet 100 % à pied (on a déjà `marche`)
     }
     r = requests.get(BASE_URL, headers=HEADERS, params=params, timeout=TIMEOUT)
 
-    # "Pas de trajet" : Navitia répond souvent 404 + {"error": {"id": "no_solution"}}.
-    # Ce n'est pas un bug -> on renvoie [] (transport() renverra None).
     try:
         data = r.json()
     except ValueError:
@@ -104,24 +102,14 @@ def _meilleur(journeys):
 
 
 def _index_plus_proche(coords, point):
-    """
-    Indice du point de `coords` ([lon, lat]) le plus proche de `point` ({"lat", "lon"}).
-    Distance "à plat" en degrés : suffisant pour comparer des points à quelques
-    mètres d'écart dans une même rue (pas besoin de Haversine ici).
-    """
     lat, lon = float(point["lat"]), float(point["lon"])
     return min(range(len(coords)),
                key=lambda i: (coords[i][0] - lon) ** 2 + (coords[i][1] - lat) ** 2)
 
 
 def _marche_par_rue(sec):
-    """
-    Découpe une section de marche en une sous-section par rue, grâce à `path`.
-    Chaque étape de `path` donne son point de départ (instruction_start_coordinate) :
-    on le retrouve dans le geojson pour savoir où couper le tracé.
-    """
     coords = sec.get("geojson", {}).get("coordinates", [])
-    etapes = [p for p in sec.get("path", []) if p["length"] > 0]   # retire "Vous êtes arrivé"
+    etapes = [p for p in sec.get("path", []) if p["length"] > 0]   
 
     if (not etapes or len(coords) < 2
             or any("instruction_start_coordinate" not in e for e in etapes)):
@@ -129,7 +117,7 @@ def _marche_par_rue(sec):
         return [_section_vide("WALK", sec["duration"], _longueur(sec), _trace(sec))]
 
     debuts = [_index_plus_proche(coords, e["instruction_start_coordinate"]) for e in etapes]
-    debuts[0] = 0                                      # la 1re rue part du début du tracé
+    debuts[0] = 0                                      
 
     sections = []
     for i, e in enumerate(etapes):
@@ -139,9 +127,6 @@ def _marche_par_rue(sec):
         trace = [_point_graphql(c) for c in coords[debut:fin + 1]]
         sections.append(_section_vide("WALK", e["duration"], e["length"], trace,
                                       nom_rue=e["name"] or None))
-
-    # La somme des durées de `path` diffère de quelques secondes de la durée de la
-    # section : on met l'écart sur la dernière rue pour que les totaux restent justes.
     ecart = sec["duration"] - sum(s["duree"] for s in sections)
     sections[-1]["duree"] += ecart
     return sections
@@ -161,7 +146,7 @@ def _sections(sec):
             duree=sec["duration"],
             distance=_longueur(sec),
             trace=_trace(sec),
-            ligne=info.get("code"),                    # "1", "8", "A", "T3a"...
+            ligne=info.get("code"),                    
             depart=sec["from"]["name"],
             arrivee=sec["to"]["name"],
         )]
@@ -180,9 +165,6 @@ def _sections(sec):
     return [_section_vide(t.upper(), sec["duration"], _longueur(sec), _trace(sec))]
 
 
-# =============================================================================
-# FONCTION PUBLIQUE
-# =============================================================================
 
 def transport(a, b, heure_depart):
     """Trajet en transports en commun de a vers b, ou None s'il n'y en a pas."""
@@ -194,8 +176,6 @@ def transport(a, b, heure_depart):
     arrivee = _heure_python(journey["arrival_date_time"])
 
     sections = []
-    # Navitia peut te faire partir PLUS TARD que demandé (au lieu d'attendre sur le quai).
-    # On garde l'heure demandée comme heureDepart et on compte ce délai comme une attente.
     delai = max(0, round((depart_navitia - heure_depart).total_seconds()))
     if delai > 0:
         sections.append(_section_vide("WAIT", delai))

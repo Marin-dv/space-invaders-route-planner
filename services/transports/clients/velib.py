@@ -9,7 +9,7 @@ from clients.geovelo import velo
 GBFS = "https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole"
 TIMEOUT = 10
 
-ATTENTE_VELIB = 300          # 5 min si la station n'a pas de vélo / pas de place (
+ATTENTE_VELIB = 300          # 5 min si la station n'a pas de vélo / pas de place 
 DISTANCE_MAX_STATION = 1000  
 
 

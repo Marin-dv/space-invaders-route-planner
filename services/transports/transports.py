@@ -12,12 +12,10 @@ query = QueryType()
 query.set_field("trajets", r.resolve_trajets)
 schema = make_executable_schema(type_defs, query)
 
-# root message
 @app.route("/", methods=['GET'])
 def home():
     return make_response("<h1 style='color:blue'>Welcome to the transports service!</h1>",200)
 
-# graphql entry points
 @app.route('/graphql', methods=['POST'])
 def graphql_server():
     data = request.get_json()
