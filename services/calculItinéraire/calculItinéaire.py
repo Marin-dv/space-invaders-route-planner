@@ -42,7 +42,7 @@ HOST = '0.0.0.0'
 #allInvaders = Invadersincircle
 #routes= [(lat1, long1), (lat2, long2)]
 #allInvaders is a list of GPS coordinates
-def find_route(allInvaders, route, nbInvadersLeftToSelect):
+def find_route(allInvaders, spaceInvadersIDs, route, nbInvadersLeftToSelect, invaderIDs = []):
     while nbInvadersLeftToSelect > 0 and len(allInvaders) > 0:
         potentialNewRoutes = []
         for j in range(len(route) - 1):
@@ -58,9 +58,11 @@ def find_route(allInvaders, route, nbInvadersLeftToSelect):
         (_, indexInvader, indexSegment) = minRouteTotal
         #insert chosen invader into the route (in place), then remove it from AllInvaders
         route.insert(indexSegment+1, allInvaders[indexInvader])
+        invaderIDs.insert(spaceInvadersIDs[indexInvader])
         del(allInvaders[indexInvader])
+        del(spaceInvadersIDs[indexInvader])
         nbInvadersLeftToSelect -= 1
-    return route
+    return (route, invaderIDs)
 
 #set a list of invaders as found
 @app.route("/done/<userid>", methods=['POST'])
@@ -125,7 +127,7 @@ def travel():
         return make_response(jsonify({"error":"Invaders service unavailable: %s" % e}),502)
     spaceInvadersCoords = [(i["lat"], i["lon"]) for i in spaceInvaders]
     spaceInvadersIDs = [i["id"] for i in spaceInvaders]
-    route = find_route(spaceInvadersCoords, [(startLat, startLong), (endLat, endLong)], nbSpaceInvaders)
+    (route, routeInvadersIDs) = find_route(spaceInvadersCoords, spaceInvadersIDs, [(startLat, startLong), (endLat, endLong)], nbSpaceInvaders)
     query = """
     query Trajet($couple: CoupleInput!, $depart: String) {
         trajet(couple: $couple, depart: $depart) {
@@ -166,7 +168,7 @@ def travel():
         depart = result["data"]["trajet"]["best"]["heureArrivee"]
         finalRoute.append(result["data"]["trajet"])
         
-    return jsonify({"route": finalRoute, "invaderIDs": spaceInvadersIDs})
+    return jsonify({"route": finalRoute, "invaderIDs": routeInvadersIDs})
 if __name__ == "__main__":
     #p = sys.argv[1]
     print("Server running in port %s"%(PORT))
