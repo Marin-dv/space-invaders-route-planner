@@ -1,3 +1,8 @@
+export type RouteResponseModel = {
+    route: RouteModel[];
+    invaderIDs: string[];
+}
+
 export type RouteModel = {
     best: BestRouteModel;
 }

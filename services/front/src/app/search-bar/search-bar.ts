@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { AfterViewInit, Component, computed, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { GoogleMap } from '@angular/google-maps';
-import { RouteModel, SectionModel } from '../models/route-model';
+import { finalize } from 'rxjs';
+import { RouteModel, RouteResponseModel, SectionModel } from '../models/route-model';
 
 type DirectionKind = 'start' | 'walking' | 'cycling' | 'transit' | 'invader' | 'arrival';
 
@@ -56,6 +57,7 @@ export class SearchBar implements AfterViewInit {
       return endpoint ? [{ lat: endpoint.lat, lng: endpoint.lon }] : [];
     }),
   );
+  readonly invaderIds = signal([] as string[]);
   readonly directions = computed<DirectionStep[]>(() => {
     const routes = this.bestRoute();
     if (!routes?.length) {
@@ -123,7 +125,7 @@ export class SearchBar implements AfterViewInit {
       });
 
       if (routeIndex < routes.length - 1) {
-        steps.push({ kind: 'invader', title: `Visit Space Invader ${routeIndex + 1}` });
+        steps.push({ kind: 'invader', title: `Visit Space Invader ${this.invaderIds()[routeIndex]}` });
       }
     });
 
@@ -206,8 +208,6 @@ export class SearchBar implements AfterViewInit {
     const arrivalPosition = this.arrivalPosition();
     const invaderCount = this.invaderCount();
 
-    this.loadingRoute.set(true);
-
     if (!departurePosition || !arrivalPosition) {
       this.selectionError.set('Please select both a departure and an arrival.');
       return;
@@ -221,21 +221,23 @@ export class SearchBar implements AfterViewInit {
       nbSpaceInvaders: invaderCount,
     };
 
+    this.loadingRoute.set(true);
     this.bestRoute.set(null);
-    this.http.post<RouteModel[]>('http://localhost:3200/travel', requestBody).subscribe({
-      next: (routes) => {
-        this.selectionError.set('');
-        this.bestRoute.set(routes);
-        this.fitRouteBounds(routes);
-      },
-      error: (error) => {
-        console.error('Error calculating route:', error);
-        this.selectionError.set('An error occurred while calculating the route. Please try again.');
-      },
-      complete: () => {
-        this.loadingRoute.set(false);
-      },
-    });
+    this.http
+      .post<RouteResponseModel>('http://localhost:3200/travel', requestBody)
+      .pipe(finalize(() => this.loadingRoute.set(false)))
+      .subscribe({
+        next: (response) => {
+          this.selectionError.set('');
+          this.bestRoute.set(response.route);
+          this.fitRouteBounds(response.route);
+          this.invaderIds.set(response.invaderIDs);
+        },
+        error: (error) => {
+          console.error('Error calculating route:', error);
+          this.selectionError.set('An error occurred while calculating the route. Please try again.');
+        },
+      });
   }
 
   private bindAutocomplete(

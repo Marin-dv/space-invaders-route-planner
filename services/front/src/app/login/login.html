@@ -1,0 +1,82 @@
+
+<div class="login-root">
+  <div class="login-actions" *ngIf="!currentUser(); else signedIn">
+    <button
+      class="login-button"
+      type="button"
+      aria-controls="login-popover"
+      [attr.aria-expanded]="activeMode() === 'login'"
+      (click)="toggleForm('login')"
+    >
+      Log in
+    </button>
+    <button
+      class="signup-button"
+      type="button"
+      aria-controls="login-popover"
+      [attr.aria-expanded]="activeMode() === 'signup'"
+      (click)="toggleForm('signup')"
+    >
+      Sign up
+    </button>
+  </div>
+
+  <ng-template #signedIn>
+    <span class="login-status">Signed in as {{ currentUser() }}</span>
+  </ng-template>
+
+  <section
+    *ngIf="activeMode() as mode"
+    class="auth-popover"
+    id="login-popover"
+    role="dialog"
+    [attr.aria-label]="mode === 'login' ? 'Log in' : 'Create an account'"
+  >
+    <div class="auth-popover-header">
+      <div>
+        <h2>{{ mode === 'login' ? 'Welcome back' : 'Create an account' }}</h2>
+        <p>{{ mode === 'login' ? 'Enter your user ID to sign in.' : 'Choose a user ID and display name.' }}</p>
+      </div>
+      <button class="auth-close" type="button" aria-label="Close" (click)="closeForm()">×</button>
+    </div>
+
+    <form (submit)="submit($event)" novalidate>
+      <label for="auth-user-id">User ID</label>
+      <input
+        #userIdInput
+        id="auth-user-id"
+        type="text"
+        autocomplete="username"
+        maxlength="100"
+        [value]="userId()"
+        (input)="userId.set(userIdInput.value)"
+      />
+
+      <ng-container *ngIf="mode === 'signup'">
+        <label for="auth-name">Display name</label>
+        <input
+          #nameInput
+          id="auth-name"
+          type="text"
+          autocomplete="name"
+          maxlength="100"
+          [value]="name()"
+          (input)="name.set(nameInput.value)"
+        />
+      </ng-container>
+
+      <p
+        *ngIf="message() as currentMessage"
+        class="auth-message"
+        [ngClass]="'auth-message--' + currentMessage.kind"
+        role="status"
+      >
+        {{ currentMessage.text }}
+      </p>
+
+      <button class="auth-submit" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account' }}
+      </button>
+    </form>
+  </section>
+</div>
