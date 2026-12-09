@@ -3,12 +3,12 @@
 
   <div class="route-fields">
     <div class="route-field" role="group" aria-labelledby="departure-label">
-      <span class="field-label" id="departure-label">Départ</span>
+      <span class="field-label" id="departure-label">Departure</span>
       <div #departureAutocomplete class="autocomplete-host"></div>
     </div>
 
     <div class="route-field" role="group" aria-labelledby="arrival-label">
-      <span class="field-label" id="arrival-label">Arrivée</span>
+      <span class="field-label" id="arrival-label">Arrival</span>
       <div #arrivalAutocomplete class="autocomplete-host"></div>
     </div>
 
@@ -24,6 +24,45 @@
         [value]="invaderCount()"
         (input)="updateInvaderCount(invaderCountInput.valueAsNumber)"
       />
+    </div>
+
+    <div class="route-field route-field--action">
+      <button
+        class="route-button"
+        type="button"
+        (click)="calculateRoute()"
+        [disabled]="loadingRoute()"
+      >
+        @if (loadingRoute()) {
+          <div class="inline-flex" role="status" aria-label="loading">
+            <svg
+              class="animate-spin size-6 shrink-0 text-foreground"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <g stroke="currentColor" stroke-linecap="round" stroke-width="2">
+                <path d="M12 2.75V5.25" opacity="0.15" />
+                <path d="M16.95 4.08L15.7 6.25" opacity="0.22" />
+                <path d="M19.92 7.05L17.75 8.3" opacity="0.32" />
+                <path d="M21.25 12H18.75" opacity="0.42" />
+                <path d="M19.92 16.95L17.75 15.7" opacity="0.54" />
+                <path d="M16.95 19.92L15.7 17.75" opacity="0.66" />
+                <path d="M12 21.25V18.75" opacity="0.78" />
+                <path d="M7.05 19.92L8.3 17.75" opacity="0.9" />
+                <path d="M4.08 16.95L6.25 15.7" opacity="1" />
+                <path d="M2.75 12H5.25" opacity="0.86" />
+                <path d="M4.08 7.05L6.25 8.3" opacity="0.7" />
+                <path d="M7.05 4.08L8.3 6.25" opacity="0.5" />
+              </g>
+            </svg>
+            <span class="sr-only">Calculating...</span>
+          </div>
+        } @else {
+          Calculate route
+        }
+      </button>
     </div>
   </div>
 
@@ -52,10 +91,70 @@
         [title]="arrivalAddress()"
         [options]="arrivalMarkerOptions"
       ></map-marker>
+      <map-marker
+        *ngFor="let position of invaderPositions(); let index = index"
+        [position]="position"
+        [title]="'Space Invader ' + (index + 1)"
+        [options]="invaderMarkerOptions"
+      ></map-marker>
+      <map-polyline
+        *ngFor="let routeLine of routeLines()"
+        [path]="routeLine.path"
+        [options]="routeLine.options"
+      ></map-polyline>
     </google-map>
     <div class="map-empty" *ngIf="!departurePosition() && !arrivalPosition()">
       Select a departure and arrival to show them on the map.
     </div>
   </div>
+
+  <div class="map-legend" aria-label="Map legend">
+    <div class="legend-group" role="list" aria-label="Map markers">
+      <span class="legend-heading">Markers</span>
+      <span class="legend-item" role="listitem">
+        <span class="legend-marker legend-marker--departure" aria-hidden="true"></span>
+        Departure
+      </span>
+      <span class="legend-item" role="listitem">
+        <span class="legend-marker legend-marker--arrival" aria-hidden="true"></span>
+        Arrival
+      </span>
+      <span class="legend-item" role="listitem">
+        <span class="legend-marker legend-marker--invader" aria-hidden="true"></span>
+        Space Invader
+      </span>
+    </div>
+    <div class="legend-group" role="list" aria-label="Route types">
+      <span class="legend-heading">Route types</span>
+      <span class="legend-item" role="listitem">
+        <span class="legend-line legend-line--walk" aria-hidden="true"></span>
+        Walking
+      </span>
+      <span class="legend-item" role="listitem">
+        <span class="legend-line legend-line--bike" aria-hidden="true"></span>
+        Cycling
+      </span>
+      <span class="legend-item" role="listitem">
+        <span class="legend-line legend-line--transport" aria-hidden="true"></span>
+        Public transport
+      </span>
+    </div>
+  </div>
+
+  <section class="directions" *ngIf="directions().length" aria-labelledby="directions-title">
+    <h3 id="directions-title">Directions</h3>
+    <ol class="directions-list">
+      <li
+        class="direction-step"
+        *ngFor="let direction of directions(); let index = index"
+        [ngClass]="'direction-step--' + direction.kind"
+      >
+        <span class="direction-number" aria-hidden="true">{{ index + 1 }}</span>
+        <div>
+          <p class="direction-title">{{ direction.title }}</p>
+          <p class="direction-detail" *ngIf="direction.detail">{{ direction.detail }}</p>
+        </div>
+      </li>
+    </ol>
+  </section>
 </section>
-                                                    
