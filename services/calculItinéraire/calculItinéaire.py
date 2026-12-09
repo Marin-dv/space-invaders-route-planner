@@ -124,6 +124,7 @@ def travel():
     except urllib.error.URLError as e:
         return make_response(jsonify({"error":"Invaders service unavailable: %s" % e}),502)
     spaceInvadersCoords = [(i["lat"], i["lon"]) for i in spaceInvaders]
+    spaceInvadersIDs = [i["id"] for i in spaceInvaders]
     route = find_route(spaceInvadersCoords, [(startLat, startLong), (endLat, endLong)], nbSpaceInvaders)
     query = """
     query Trajet($couple: CoupleInput!, $depart: String) {
@@ -164,8 +165,8 @@ def travel():
             return make_response(jsonify({"error": result["errors"]}), 502)
         depart = result["data"]["trajet"]["best"]["heureArrivee"]
         finalRoute.append(result["data"]["trajet"])
-    
-    return jsonify(finalRoute)
+        
+    return jsonify({"route": finalRoute, "invaderIDs": spaceInvadersIDs})
 if __name__ == "__main__":
     #p = sys.argv[1]
     print("Server running in port %s"%(PORT))
