@@ -1,0 +1,363 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-09T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v8.0.0",
+  "resources": [
+    {
+      "_id": "wrk_space_invaders",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Space Invaders - tous les services",
+      "description": "users :3202 / invaders :3201 / calculItinéraire :3200 / transports :3203",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_space_invaders",
+      "name": "Base Environment",
+      "data": {
+        "users_url": "http://localhost:3202",
+        "invaders_url": "http://localhost:3201",
+        "travel_url": "http://localhost:3200",
+        "transports_url": "http://localhost:3203",
+        "user_id": "Marin_de_Vanssay"
+      }
+    },
+    {
+      "_id": "fld_users",
+      "_type": "request_group",
+      "parentId": "wrk_space_invaders",
+      "name": "1. users (:3202)",
+      "description": "Comptes et connexion. Le login pose un cookie JWT, Insomnia le renvoie tout seul aux requêtes suivantes."
+    },
+    {
+      "_id": "req_01",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "POST /login",
+      "description": "Se connecte avec le header X-User-Id (pas de mot de passe). Renvoie le JWT dans le body et dans un cookie.",
+      "method": "POST",
+      "url": "{{ _.users_url }}/login",
+      "body": {},
+      "headers": [
+        {
+          "name": "X-User-Id",
+          "value": "{{ _.user_id }}"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_02",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "POST /signup",
+      "description": "Crée un utilisateur (jamais admin, invaders_found vide).",
+      "method": "POST",
+      "url": "{{ _.users_url }}/signup",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"id\": \"Test_User\",\n  \"name\": \"Test User\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_03",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "GET /allAccounts",
+      "description": "Liste tous les comptes. Admin seulement (JWT requis).",
+      "method": "GET",
+      "url": "{{ _.users_url }}/allAccounts",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_04",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "GET /account/<userid>",
+      "description": "Infos d'un compte, dont invaders_found. Soi-même ou admin (JWT requis).",
+      "method": "GET",
+      "url": "{{ _.users_url }}/account/{{ _.user_id }}",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_05",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "PUT /account/<userid>",
+      "description": "Met à jour le nom, et AJOUTE les invaders_found sans doublon. 'admin' réservé aux admins (JWT requis).",
+      "method": "PUT",
+      "url": "{{ _.users_url }}/account/{{ _.user_id }}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Nouveau nom\",\n  \"invaders_found\": [\n    \"PA_1\"\n  ]\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_06",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "DELETE /account/<userid>",
+      "description": "Supprime le compte. Soi-même ou admin (JWT requis).",
+      "method": "DELETE",
+      "url": "{{ _.users_url }}/account/Test_User",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "fld_invaders",
+      "_type": "request_group",
+      "parentId": "wrk_space_invaders",
+      "name": "2. space-invaders (:3201)",
+      "description": "Les Space Invaders de Paris (Java / Spring, MongoDB)."
+    },
+    {
+      "_id": "req_07",
+      "_type": "request",
+      "parentId": "fld_invaders",
+      "name": "GET /invaders",
+      "description": "Tous les Invaders.",
+      "method": "GET",
+      "url": "{{ _.invaders_url }}/invaders",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_08",
+      "_type": "request",
+      "parentId": "fld_invaders",
+      "name": "GET /invaders/<id>",
+      "description": "Un Invader par id (404 si inconnu).",
+      "method": "GET",
+      "url": "{{ _.invaders_url }}/invaders/PA_1",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_09",
+      "_type": "request",
+      "parentId": "fld_invaders",
+      "name": "POST /invaders/inCircle",
+      "description": "Invaders dans un cercle : centre lat/lon et rayon en mètres.",
+      "method": "POST",
+      "url": "{{ _.invaders_url }}/invaders/inCircle",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"lat\": 48.8566,\n  \"lon\": 2.3522,\n  \"rayon\": 1500\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "fld_travel",
+      "_type": "request_group",
+      "parentId": "wrk_space_invaders",
+      "name": "3. calculItinéraire (:3200)",
+      "description": "Le service principal : choisit les Invaders et calcule le trajet."
+    },
+    {
+      "_id": "req_10",
+      "_type": "request",
+      "parentId": "fld_travel",
+      "name": "POST /travel (mode best)",
+      "description": "Trajet départ -> arrivée avec N Invaders. Sans 'mode' = best (le plus rapide). Avec un JWT, les Invaders déjà trouvés sont exclus. Renvoie {route, invaderIDs}.",
+      "method": "POST",
+      "url": "{{ _.travel_url }}/travel",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"startLat\": 48.853,\n  \"startLong\": 2.3499,\n  \"endLat\": 48.8584,\n  \"endLong\": 2.2945,\n  \"nbSpaceInvaders\": 3\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_11",
+      "_type": "request",
+      "parentId": "fld_travel",
+      "name": "POST /travel (mode velib)",
+      "description": "Même chose avec le mode préféré velib. 'mode' : best, marche, transport ou velib. 422 si le mode est indisponible sur un tronçon.",
+      "method": "POST",
+      "url": "{{ _.travel_url }}/travel",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"startLat\": 48.853,\n  \"startLong\": 2.3499,\n  \"endLat\": 48.8584,\n  \"endLong\": 2.2945,\n  \"nbSpaceInvaders\": 3,\n  \"mode\": \"velib\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_12",
+      "_type": "request",
+      "parentId": "fld_travel",
+      "name": "POST /travel (mode marche)",
+      "description": "Mode préféré : marche.",
+      "method": "POST",
+      "url": "{{ _.travel_url }}/travel",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"startLat\": 48.853,\n  \"startLong\": 2.3499,\n  \"endLat\": 48.8584,\n  \"endLong\": 2.2945,\n  \"nbSpaceInvaders\": 3,\n  \"mode\": \"marche\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_13",
+      "_type": "request",
+      "parentId": "fld_travel",
+      "name": "POST /travel (mode invalide)",
+      "description": "Doit renvoyer 400 avec la liste des modes valides.",
+      "method": "POST",
+      "url": "{{ _.travel_url }}/travel",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"startLat\": 48.853,\n  \"startLong\": 2.3499,\n  \"endLat\": 48.8584,\n  \"endLong\": 2.2945,\n  \"nbSpaceInvaders\": 3,\n  \"mode\": \"avion\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_14",
+      "_type": "request",
+      "parentId": "fld_travel",
+      "name": "POST /done/<userid>",
+      "description": "Marque des Invaders comme trouvés (appelle PUT /account côté users). Soi-même ou admin (JWT requis).",
+      "method": "POST",
+      "url": "{{ _.travel_url }}/done/{{ _.user_id }}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"invaders_found\": [\n    \"PA_1\",\n    \"PA_2\"\n  ]\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "fld_transports",
+      "_type": "request_group",
+      "parentId": "wrk_space_invaders",
+      "name": "4. transports (:3203)",
+      "description": "Service GraphQL : calcule un tronçon (marche / transport / velib / best)."
+    },
+    {
+      "_id": "req_15",
+      "_type": "request",
+      "parentId": "fld_transports",
+      "name": "GET /",
+      "description": "Le serveur tourne ?",
+      "method": "GET",
+      "url": "{{ _.transports_url }}/",
+      "body": {},
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_16",
+      "_type": "request",
+      "parentId": "fld_transports",
+      "name": "POST /graphql (best)",
+      "description": "Le mode qui arrive le plus tôt. C'est ce que /travel demande par défaut.",
+      "method": "POST",
+      "url": "{{ _.transports_url }}/graphql",
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"query T($couple: CoupleInput!, $depart: String) {\\n  trajet(couple: $couple, depart: $depart) {\\n    best { mode heureDepart heureArrivee duree sections { mode duree distance } }\\n  }\\n}\",\n  \"variables\": {\n    \"couple\": {\n      \"a\": {\n        \"lat\": 48.853,\n        \"lon\": 2.3499\n      },\n      \"b\": {\n        \"lat\": 48.8584,\n        \"lon\": 2.2945\n      }\n    }\n  }\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_17",
+      "_type": "request",
+      "parentId": "fld_transports",
+      "name": "POST /graphql (velib)",
+      "description": "Seulement le mode velib (comme /travel avec mode=velib).",
+      "method": "POST",
+      "url": "{{ _.transports_url }}/graphql",
+      "body": {
+        "mimeType": "application/graphql",
+        "text": "{\n  \"query\": \"query T($couple: CoupleInput!, $depart: String) {\\n  trajet(couple: $couple, depart: $depart) {\\n    velib { mode heureDepart heureArrivee duree sections { mode duree distance } }\\n  }\\n}\",\n  \"variables\": {\n    \"couple\": {\n      \"a\": {\n        \"lat\": 48.853,\n        \"lon\": 2.3499\n      },\n      \"b\": {\n        \"lat\": 48.8584,\n        \"lon\": 2.2945\n      }\n    }\n  }\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    }
+  ]
+}
