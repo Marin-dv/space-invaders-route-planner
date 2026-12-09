@@ -1,0 +1,295 @@
+.map-container {
+  position: relative;
+  height: 440px;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #f3f3f3;
+}
+
+.route-page h2 {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.route-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 180px auto;
+  align-items: end;
+  gap: 16px;
+  max-width: 980px;
+  margin-bottom: 18px;
+}
+
+.route-field--action {
+  align-self: end;
+}
+
+.route-button {
+  min-height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  background-color: #167b73;
+  box-shadow: 0 3px 8px rgb(16 91 85 / 22%);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    box-shadow 160ms ease,
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+.route-button:hover {
+  background-color: #105b55;
+  box-shadow: 0 5px 12px rgb(16 91 85 / 30%);
+  transform: translateY(-1px);
+}
+
+.route-button:active {
+  box-shadow: 0 2px 5px rgb(16 91 85 / 24%);
+  transform: translateY(0);
+}
+
+.route-button:focus-visible {
+  outline: 3px solid rgb(22 123 115 / 35%);
+  outline-offset: 3px;
+}
+
+.route-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.autocomplete-host {
+  min-width: 0;
+  padding: 1px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.autocomplete-host:focus-within {
+  border-color: #555;
+}
+
+.invader-count-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  color: #222;
+  background: #fff;
+  font: inherit;
+}
+
+.invader-count-input:focus {
+  border-color: #555;
+  outline: 1px solid #555;
+}
+
+.field-label {
+  display: inline-flex;
+  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.selection-error {
+  margin: 0 0 16px;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.map-hint {
+  margin: 22px 0 8px;
+  color: #666;
+  font-size: 13px;
+}
+
+.map-container google-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.map-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #666;
+  background: rgb(255 255 255 / 75%);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 32px;
+  padding: 14px 4px 4px;
+  color: #333;
+  font-size: 13px;
+}
+
+.legend-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.legend-heading {
+  color: #555;
+  font-weight: 700;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.legend-marker {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 20%);
+}
+
+.legend-marker--departure {
+  background: #167b73;
+}
+
+.legend-marker--arrival {
+  background: #e4864b;
+}
+
+.legend-marker--invader {
+  width: 14px;
+  height: 14px;
+  background: #bd34d1;
+}
+
+.legend-line {
+  width: 24px;
+  height: 0;
+  border-top: 4px solid;
+  border-radius: 4px;
+}
+
+.legend-line--walk {
+  border-color: #64748b;
+}
+
+.legend-line--bike {
+  border-color: #167b73;
+  border-top-width: 6px;
+}
+
+.legend-line--transport {
+  border-color: #7c3aed;
+  border-top-width: 6px;
+}
+
+.directions {
+  max-width: 760px;
+  margin-top: 24px;
+}
+
+.directions h3 {
+  margin: 0 0 12px;
+  color: #222;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.directions-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.direction-step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.direction-number {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 2px solid #64748b;
+  border-radius: 50%;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.direction-step--cycling .direction-number {
+  border-color: #167b73;
+  color: #105b55;
+}
+
+.direction-step--transit .direction-number {
+  border-color: #7c3aed;
+  color: #6d28d9;
+}
+
+.direction-step--invader .direction-number {
+  border-color: #bd34d1;
+  color: #a21caf;
+}
+
+.direction-title,
+.direction-detail {
+  margin: 3px 0 0;
+}
+
+.direction-title {
+  color: #222;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.direction-detail {
+  color: #666;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .route-fields {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .route-button {
+    width: 100%;
+  }
+
+  .map-container {
+    height: 360px;
+  }
+
+  .map-legend {
+    gap: 14px;
+  }
+}

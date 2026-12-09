@@ -21,6 +21,14 @@ app.config["JWT_COOKIE_SECURE"] = False
 app.config["JWT_COOKIE_CSRF_PROTECT"] = False
 jwt = JWTManager(app)
 
+@app.after_request
+def add_travel_cors_headers(response):
+    if request.path == "/travel":
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return response
+
 PORT = 3200
 INVADERS_URL = os.getenv("INVADERS_URL", "http://127.0.0.1:3201")
 USERS_URL = os.getenv("USERS_URL", "http://127.0.0.1:3202")
@@ -81,7 +89,7 @@ def done(userid):
 
 
 # root message
-@app.route("/travel", methods=['GET'])
+@app.route("/travel", methods=['POST'])
 def travel():
     req = request.get_json(silent=True)
     if not req:

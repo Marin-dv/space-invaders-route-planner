@@ -1,0 +1,353 @@
+import { HttpClient } from '@angular/common/http';
+import { AfterViewInit, Component, computed, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import { GoogleMap } from '@angular/google-maps';
+import { RouteModel, SectionModel } from '../models/route-model';
+
+type DirectionKind = 'start' | 'walking' | 'cycling' | 'transit' | 'invader' | 'arrival';
+
+type DirectionStep = {
+  kind: DirectionKind;
+  title: string;
+  detail?: string;
+};
+
+@Component({
+  selector: 'app-search-bar',
+  styleUrl: './search-bar.css',
+  templateUrl: './search-bar.html',
+  standalone: false,
+})
+export class SearchBar implements AfterViewInit {
+  @ViewChild('departureAutocomplete')
+  private departureAutocompleteHost!: ElementRef<HTMLDivElement>;
+  @ViewChild('arrivalAutocomplete')
+  private arrivalAutocompleteHost!: ElementRef<HTMLDivElement>;
+  @ViewChild('routeMap') private routeMap?: GoogleMap;
+  private readonly http = inject(HttpClient);
+
+  readonly loadingRoute = signal(false);
+  readonly center = signal<google.maps.LatLngLiteral>({ lat: 48.8566, lng: 2.3522 });
+  readonly zoom = signal(12);
+  readonly departurePosition = signal<google.maps.LatLngLiteral | null>(null);
+  readonly arrivalPosition = signal<google.maps.LatLngLiteral | null>(null);
+  readonly departureAddress = signal('');
+  readonly arrivalAddress = signal('');
+  readonly invaderCount = signal(1);
+  readonly selectionError = signal('');
+  readonly bestRoute = signal<RouteModel[] | null>(null);
+  readonly routePolylineOptions: Record<'walking' | 'cycling' | 'transit', google.maps.PolylineOptions> = {
+    walking: { clickable: false, strokeColor: '#64748b', strokeOpacity: 0.9, strokeWeight: 4 },
+    cycling: { clickable: false, strokeColor: '#167b73', strokeOpacity: 0.95, strokeWeight: 6 },
+    transit: { clickable: false, strokeColor: '#7c3aed', strokeOpacity: 0.95, strokeWeight: 6 },
+  };
+  readonly routeLines = computed(
+    () =>
+      this.bestRoute()?.flatMap((travel) =>
+        travel.best.sections.map((section) => ({
+          path: section.trace.map(({ lat, lon }) => ({ lat, lng: lon })),
+          options: this.routePolylineOptions[this.directionCategory(section.mode)],
+        })),
+      ) ?? [],
+  );
+  readonly invaderPositions = computed(() =>
+    (this.bestRoute() ?? []).slice(0, -1).flatMap((travel) => {
+      const trace = travel.best.sections.flatMap((section) => section.trace);
+      const endpoint = trace[trace.length - 1];
+      return endpoint ? [{ lat: endpoint.lat, lng: endpoint.lon }] : [];
+    }),
+  );
+  readonly directions = computed<DirectionStep[]>(() => {
+    const routes = this.bestRoute();
+    if (!routes?.length) {
+      return [];
+    }
+
+    const steps: DirectionStep[] = [
+      {
+        kind: 'start',
+        title: this.departureAddress() ? `Start at ${this.departureAddress()}` : 'Start your trip',
+      },
+    ];
+
+    routes.forEach((route, routeIndex) => {
+      const groups: SectionModel[][] = [];
+      route.best.sections.forEach((section) => {
+        if (section.mode === 'WAIT') {
+          return;
+        }
+
+        const category = this.directionCategory(section.mode);
+        const previousGroup = groups[groups.length - 1];
+        const previousSection = previousGroup?.[previousGroup.length - 1];
+        const canGroup =
+          previousSection &&
+          this.directionCategory(previousSection.mode) === category &&
+          (category !== 'transit' ||
+            (previousSection.mode === section.mode && previousSection.ligne === section.ligne));
+
+        if (canGroup) {
+          previousGroup.push(section);
+        } else {
+          groups.push([section]);
+        }
+      });
+
+      groups.forEach((group) => {
+        const first = group[0];
+        const last = group[group.length - 1];
+        const category = this.directionCategory(first.mode);
+
+        if (category === 'walking') {
+          steps.push({ kind: category, title: 'Walk to the next stop' });
+        } else if (category === 'cycling') {
+          steps.push({
+            kind: category,
+            title: 'Cycle to the next stop',
+            detail:
+              first.arretDepart && last.arretArrivee
+                ? `Ride from ${first.arretDepart} to ${last.arretArrivee}.`
+                : undefined,
+          });
+        } else {
+          const line = first.ligne ? `, line ${first.ligne}` : '';
+          const stops =
+            first.arretDepart && last.arretArrivee
+              ? `From ${first.arretDepart} to ${last.arretArrivee}.`
+              : undefined;
+          steps.push({
+            kind: category,
+            title: `Take ${this.transitModeName(first.mode)}${line}`,
+            detail: stops,
+          });
+        }
+      });
+
+      if (routeIndex < routes.length - 1) {
+        steps.push({ kind: 'invader', title: `Visit Space Invader ${routeIndex + 1}` });
+      }
+    });
+
+    steps.push({
+      kind: 'arrival',
+      title: this.arrivalAddress() ? `Arrive at ${this.arrivalAddress()}` : 'Arrive at your destination',
+    });
+    return steps;
+  });
+  readonly mapOptions: google.maps.MapOptions = {
+    clickableIcons: false,
+    fullscreenControl: false,
+    mapTypeControl: false,
+    streetViewControl: false,
+  };
+  readonly departureMarkerOptions: google.maps.MarkerOptions = {
+    icon: {
+      path: google.maps.SymbolPath.CIRCLE,
+      fillColor: '#167b73',
+      fillOpacity: 1,
+      scale: 9,
+      strokeColor: '#ffffff',
+      strokeWeight: 3,
+    },
+  };
+  readonly arrivalMarkerOptions: google.maps.MarkerOptions = {
+    icon: {
+      path: google.maps.SymbolPath.CIRCLE,
+      fillColor: '#e4864b',
+      fillOpacity: 1,
+      scale: 9,
+      strokeColor: '#ffffff',
+      strokeWeight: 3,
+    },
+  };
+  readonly invaderMarkerOptions: google.maps.MarkerOptions = {
+    icon: {
+      path: google.maps.SymbolPath.CIRCLE,
+      fillColor: '#bd34d1',
+      fillOpacity: 1,
+      scale: 10,
+      strokeColor: '#ffffff',
+      strokeWeight: 3,
+    },
+  };
+
+  get mapHint(): string {
+    if (this.departurePosition() && this.arrivalPosition()) {
+      return 'Both stops are on the map';
+    }
+
+    if (this.departurePosition() || this.arrivalPosition()) {
+      return 'Choose the other stop to complete your route';
+    }
+
+    return 'Pick a departure and arrival to get started';
+  }
+
+  updateInvaderCount(count: number): void {
+    if (Number.isInteger(count) && count >= 1) {
+      this.invaderCount.set(count);
+    }
+  }
+
+  ngAfterViewInit(): void {
+    this.bindAutocomplete(
+      this.departureAutocompleteHost.nativeElement,
+      'departure',
+      'Start typing a departure address...',
+    );
+    this.bindAutocomplete(
+      this.arrivalAutocompleteHost.nativeElement,
+      'arrival',
+      'Start typing an arrival address...',
+    );
+  }
+
+  calculateRoute(): void {
+    const departurePosition = this.departurePosition();
+    const arrivalPosition = this.arrivalPosition();
+    const invaderCount = this.invaderCount();
+
+    this.loadingRoute.set(true);
+
+    if (!departurePosition || !arrivalPosition) {
+      this.selectionError.set('Please select both a departure and an arrival.');
+      return;
+    }
+
+    const requestBody = {
+      startLat: departurePosition.lat,
+      startLong: departurePosition.lng,
+      endLat: arrivalPosition.lat,
+      endLong: arrivalPosition.lng,
+      nbSpaceInvaders: invaderCount,
+    };
+
+    this.bestRoute.set(null);
+    this.http.post<RouteModel[]>('http://localhost:3200/travel', requestBody).subscribe({
+      next: (routes) => {
+        this.selectionError.set('');
+        this.bestRoute.set(routes);
+        this.fitRouteBounds(routes);
+      },
+      error: (error) => {
+        console.error('Error calculating route:', error);
+        this.selectionError.set('An error occurred while calculating the route. Please try again.');
+      },
+      complete: () => {
+        this.loadingRoute.set(false);
+      },
+    });
+  }
+
+  private bindAutocomplete(
+    host: HTMLDivElement,
+    endpoint: 'departure' | 'arrival',
+    placeholder: string,
+  ): void {
+    const autocomplete = new google.maps.places.PlaceAutocompleteElement({
+      placeholder,
+      requestedLanguage: 'en',
+      requestedRegion: 'fr',
+    });
+    autocomplete.description = endpoint === 'departure' ? 'departure-label' : 'arrival-label';
+    autocomplete.style.display = 'block';
+    autocomplete.style.width = '100%';
+    host.appendChild(autocomplete);
+
+    autocomplete.addEventListener('gmp-select', (event) => {
+      void this.selectPlace(endpoint, event);
+    });
+    autocomplete.addEventListener('gmp-error', () => {
+      this.selectionError.set(
+        'Autocomplete is unavailable. Check Places API (New), billing, and this key’s API restrictions.',
+      );
+    });
+  }
+
+  private async selectPlace(
+    endpoint: 'departure' | 'arrival',
+    event: google.maps.places.PlacePredictionSelectEvent,
+  ): Promise<void> {
+    try {
+      const prediction = event.placePrediction.toPlace();
+      const { place } = await prediction.fetchFields({
+        fields: ['formattedAddress', 'location', 'displayName'],
+      });
+
+      if (!place.location) {
+        this.selectionError.set('That suggestion has no map location. Please choose another one.');
+        return;
+      }
+
+      const position = { lat: place.location.lat(), lng: place.location.lng() };
+      const address = place.formattedAddress ?? place.displayName ?? '';
+      this.bestRoute.set(null);
+
+      if (endpoint === 'departure') {
+        this.departurePosition.set(position);
+        this.departureAddress.set(address);
+      } else {
+        this.arrivalPosition.set(position);
+        this.arrivalAddress.set(address);
+      }
+
+      this.selectionError.set('');
+      this.center.set(position);
+      this.zoom.set(14);
+
+      const departurePosition = this.departurePosition();
+      const arrivalPosition = this.arrivalPosition();
+      if (departurePosition && arrivalPosition) {
+        const bounds = new google.maps.LatLngBounds();
+        bounds.extend(departurePosition);
+        bounds.extend(arrivalPosition);
+        this.routeMap?.googleMap?.fitBounds(bounds, 64);
+      }
+    } catch (error) {
+      console.error('Could not load the selected place details', error);
+      this.selectionError.set('Could not load that place. Please try another suggestion.');
+    }
+  }
+
+  private fitRouteBounds(routes: RouteModel[]): void {
+    const points = routes.flatMap((travel) =>
+      travel.best.sections.flatMap((section) =>
+        section.trace.map(({ lat, lon }) => ({ lat, lng: lon })),
+      ),
+    );
+    if (points.length === 0) {
+      return;
+    }
+
+    const bounds = new google.maps.LatLngBounds();
+    points.forEach((point) => bounds.extend(point));
+    this.routeMap?.googleMap?.fitBounds(bounds, 64);
+  }
+
+  private directionCategory(mode: string): 'walking' | 'cycling' | 'transit' {
+    if (mode === 'WALK') {
+      return 'walking';
+    }
+    if (mode === 'BIKE' || mode === 'VELIB') {
+      return 'cycling';
+    }
+    return 'transit';
+  }
+
+  private transitModeName(mode: string): string {
+    switch (mode.toLowerCase()) {
+      case 'métro':
+      case 'metro':
+        return 'the metro';
+      case 'rer':
+        return 'the RER';
+      case 'bus':
+        return 'the bus';
+      case 'tramway':
+        return 'the tram';
+      case 'transport':
+        return 'public transport';
+      default:
+        return `public transport (${mode})`;
+    }
+  }
+}
