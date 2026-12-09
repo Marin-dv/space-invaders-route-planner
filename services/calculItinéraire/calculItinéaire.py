@@ -29,6 +29,10 @@ def add_travel_cors_headers(response):
         response.headers["Access-Control-Allow-Headers"] = "Content-Type"
     return response
 
+#transport modes the client can ask for (fields of the GraphQL "Itineraire" type)
+#"best" = the mode that arrives the earliest (default)
+VALID_MODES = ("best", "marche", "transport", "velib")
+
 PORT = 3200
 INVADERS_URL = os.getenv("INVADERS_URL", "http://127.0.0.1:3201")
 USERS_URL = os.getenv("USERS_URL", "http://127.0.0.1:3202")
@@ -58,7 +62,7 @@ def find_route(allInvaders, spaceInvadersIDs, route, nbInvadersLeftToSelect, inv
         (_, indexInvader, indexSegment) = minRouteTotal
         #insert chosen invader into the route (in place), then remove it from AllInvaders
         route.insert(indexSegment+1, allInvaders[indexInvader])
-        invaderIDs.insert(spaceInvadersIDs[indexInvader])
+        invaderIDs.append(spaceInvadersIDs[indexInvader])
         del(allInvaders[indexInvader])
         del(spaceInvadersIDs[indexInvader])
         nbInvadersLeftToSelect -= 1
@@ -102,6 +106,10 @@ def travel():
         endLat = req["endLat"]
         endLong = req["endLong"]
         nbSpaceInvaders = req["nbSpaceInvaders"]
+        #optional preferred transport mode, defaults to "best"
+        preferredMode = str(req.get("mode") or "best").lower()
+        if preferredMode not in VALID_MODES:
+            return make_response(jsonify({"error":"Invalid mode, must be one of %s" % list(VALID_MODES)}),400)
         if None in [startLat, startLong, endLat, endLong, nbSpaceInvaders]:
             return make_response(jsonify({"error":"Missing params 2"}),400)
         #accept numbers or strings, with a dot or a comma as decimal separator
@@ -128,10 +136,8 @@ def travel():
     spaceInvadersCoords = [(i["lat"], i["lon"]) for i in spaceInvaders]
     spaceInvadersIDs = [i["id"] for i in spaceInvaders]
     (route, routeInvadersIDs) = find_route(spaceInvadersCoords, spaceInvadersIDs, [(startLat, startLong), (endLat, endLong)], nbSpaceInvaders)
-    query = """
-    query Trajet($couple: CoupleInput!, $depart: String) {
-        trajet(couple: $couple, depart: $depart) {
-            best {
+    #the preferred mode is asked under the alias "best", so the shape of the response stays the same for the front
+    trajetFields = """
                 mode
                 heureDepart
                 heureArrivee
@@ -147,10 +153,14 @@ def travel():
                     arretDepart
                     arretArrivee
                 }
-            }
+    """
+    query = """
+    query Trajet($couple: CoupleInput!, $depart: String) {
+        trajet(couple: $couple, depart: $depart) {
+            best: %s { %s }
         }
     }
-    """
+    """ % (preferredMode, trajetFields)
     finalRoute = []
     depart = datetime.now().replace(microsecond=0).isoformat()
     for i in range(len(route) - 1):
@@ -165,8 +175,11 @@ def travel():
             return make_response(jsonify({"error":"API Transports service unavailable: %s" % e}),502)
         if result.get("errors"):
             return make_response(jsonify({"error": result["errors"]}), 502)
-        depart = result["data"]["trajet"]["best"]["heureArrivee"]
-        finalRoute.append(result["data"]["trajet"])
+        trajet = result["data"]["trajet"]
+        if trajet["best"] is None:
+            return make_response(jsonify({"error": "Mode '%s' unavailable for leg %d" % (preferredMode, i + 1)}), 422)
+        depart = trajet["best"]["heureArrivee"]
+        finalRoute.append(trajet)
         
     return jsonify({"route": finalRoute, "invaderIDs": routeInvadersIDs})
 if __name__ == "__main__":
