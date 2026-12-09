@@ -9,7 +9,7 @@ from bson.json_util import dumps
 import os
 import urllib.request
 import urllib.error
-from flask_jwt_extended import create_access_token, get_jwt, get_jwt_identity, JWTManager, jwt_required, set_access_cookies
+from flask_jwt_extended import create_access_token, get_jwt, get_jwt_identity, JWTManager, jwt_required, set_access_cookies, verify_jwt_in_request
 from pymongo import MongoClient
 from bson.json_util import dumps
 from datetime import datetime
@@ -26,7 +26,7 @@ def add_travel_cors_headers(response):
     if request.path == "/travel":
         response.headers["Access-Control-Allow-Origin"] = "*"
         response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
-        response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
     return response
 
 #transport modes the client can ask for (fields of the GraphQL "Itineraire" type)
@@ -46,7 +46,9 @@ HOST = '0.0.0.0'
 #allInvaders = Invadersincircle
 #routes= [(lat1, long1), (lat2, long2)]
 #allInvaders is a list of GPS coordinates
-def find_route(allInvaders, spaceInvadersIDs, route, nbInvadersLeftToSelect, invaderIDs = []):
+def find_route(allInvaders, spaceInvadersIDs, route, nbInvadersLeftToSelect, invaderIDs = None):
+    if invaderIDs is None:
+        invaderIDs = []
     while nbInvadersLeftToSelect > 0 and len(allInvaders) > 0:
         potentialNewRoutes = []
         for j in range(len(route) - 1):
@@ -133,6 +135,23 @@ def travel():
             spaceInvaders = json.load(resp)
     except urllib.error.URLError as e:
         return make_response(jsonify({"error":"Invaders service unavailable: %s" % e}),502)
+    #enleve les spaces invaders trouvés si l'utilisateur est authentifié
+    verify_jwt_in_request(optional=True)
+    userid = get_jwt_identity()
+    if userid:
+        accountReq = urllib.request.Request(
+            f"{USERS_URL}/account/{userid}",
+            headers={"Authorization": request.headers.get("Authorization", ""),
+                     "Cookie": request.headers.get("Cookie", "")},
+            method='GET')
+        try:
+            with urllib.request.urlopen(accountReq) as resp:
+                invadersFound = set(json.load(resp).get("invaders_found", []))
+        except urllib.error.HTTPError as e:
+            return make_response(e.read(), e.code, {"Content-Type": "application/json"})
+        except urllib.error.URLError as e:
+            return make_response(jsonify({"error":"Users service unavailable: %s" % e}),502)
+        spaceInvaders = [i for i in spaceInvaders if i["id"] not in invadersFound]
     spaceInvadersCoords = [(i["lat"], i["lon"]) for i in spaceInvaders]
     spaceInvadersIDs = [i["id"] for i in spaceInvaders]
     (route, routeInvadersIDs) = find_route(spaceInvadersCoords, spaceInvadersIDs, [(startLat, startLong), (endLat, endLong)], nbSpaceInvaders)
