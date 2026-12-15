@@ -13,6 +13,7 @@ from flask_jwt_extended import create_access_token, get_jwt, get_jwt_identity, J
 from pymongo import MongoClient
 from bson.json_util import dumps
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 app = Flask(__name__)
 app.config["JWT_SECRET_KEY"] = "super-secret"
@@ -33,9 +34,12 @@ def add_frontend_cors_headers(response):
         response.headers["Vary"] = "Origin"
     return response
 
-#transport modes the client can ask for (fields of the GraphQL "Itineraire" type)
-#"best" = the mode that arrives the earliest (default)
-VALID_MODES = ("best", "marche", "transport", "velib")
+#optional transport modes the client can switch on or off (boolean params of /travel, default true),
+#named after the fields of the GraphQL "Itineraire" type.
+#Walking ("marche") is always allowed: "transport" only returns journeys using public transport and "velib"
+#none when both stations are the same, so a short leg between two invaders must be able to fall back to walking.
+#On each leg the allowed mode that arrives the earliest is kept.
+OPTIONAL_MODES = ("transport", "velib")
 
 PORT = 3200
 INVADERS_URL = os.getenv("INVADERS_URL", "http://127.0.0.1:3201")
@@ -112,10 +116,14 @@ def travel():
         endLat = req["endLat"]
         endLong = req["endLong"]
         nbSpaceInvaders = req["nbSpaceInvaders"]
-        #optional preferred transport mode, defaults to "best"
-        preferredMode = str(req.get("mode") or "best").lower()
-        if preferredMode not in VALID_MODES:
-            return make_response(jsonify({"error":"Invalid mode, must be one of %s" % list(VALID_MODES)}),400)
+        #optional modes, switched on unless the client sends false
+        allowedModes = ["marche"]
+        for mode in OPTIONAL_MODES:
+            enabled = req.get(mode, True)
+            if not isinstance(enabled, bool):
+                return make_response(jsonify({"error":"'%s' must be true or false" % mode}),400)
+            if enabled:
+                allowedModes.append(mode)
         if None in [startLat, startLong, endLat, endLong, nbSpaceInvaders]:
             return make_response(jsonify({"error":"Missing params 2"}),400)
         #accept numbers or strings, with a dot or a comma as decimal separator
@@ -139,7 +147,7 @@ def travel():
             spaceInvaders = json.load(resp)
     except urllib.error.URLError as e:
         return make_response(jsonify({"error":"Invaders service unavailable: %s" % e}),502)
-    #enleve les spaces invaders trouvés si l'utilisateur est authentifié
+    #enleve les spaces invaders deja trouves (lus dans la base users) si l'utilisateur est authentifie
     verify_jwt_in_request(optional=True)
     userid = get_jwt_identity()
     if userid:
@@ -159,7 +167,6 @@ def travel():
     spaceInvadersCoords = [(i["lat"], i["lon"]) for i in spaceInvaders]
     spaceInvadersIDs = [i["id"] for i in spaceInvaders]
     (route, routeInvadersIDs) = find_route(spaceInvadersCoords, spaceInvadersIDs, [(startLat, startLong), (endLat, endLong)], nbSpaceInvaders)
-    #the preferred mode is asked under the alias "best", so the shape of the response stays the same for the front
     trajetFields = """
                 mode
                 heureDepart
@@ -180,12 +187,12 @@ def travel():
     query = """
     query Trajet($couple: CoupleInput!, $depart: String) {
         trajet(couple: $couple, depart: $depart) {
-            best: %s { %s }
+            %s
         }
     }
-    """ % (preferredMode, trajetFields)
+    """ % "\n".join("%s { %s }" % (mode, trajetFields) for mode in allowedModes)
     finalRoute = []
-    depart = datetime.now().replace(microsecond=0).isoformat()
+    depart = datetime.now(ZoneInfo("Europe/Paris")).replace(tzinfo=None, microsecond=0).isoformat()
     for i in range(len(route) - 1):
         a, b = route[i], route[i+1]
         couple = {"a": {"lat": a[0], "lon": a[1]}, "b": {"lat": b[0], "lon": b[1]}}
@@ -199,10 +206,13 @@ def travel():
         if result.get("errors"):
             return make_response(jsonify({"error": result["errors"]}), 502)
         trajet = result["data"]["trajet"]
-        if trajet["best"] is None:
-            return make_response(jsonify({"error": "Mode '%s' unavailable for leg %d" % (preferredMode, i + 1)}), 422)
-        depart = trajet["best"]["heureArrivee"]
-        finalRoute.append(trajet)
+        candidates = [trajet[mode] for mode in allowedModes if trajet.get(mode)]
+        if not candidates:
+            return make_response(jsonify({"error": "No route with modes %s for leg %d" % (allowedModes, i + 1)}), 422)
+        #the chosen leg is returned under "best", so the shape of the response stays the same for the front
+        best = min(candidates, key=lambda t: datetime.fromisoformat(t["heureArrivee"]))
+        depart = best["heureArrivee"]
+        finalRoute.append({"best": best})
         
     return jsonify({"route": finalRoute, "invaderIDs": routeInvadersIDs})
 if __name__ == "__main__":

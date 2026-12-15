@@ -196,8 +196,8 @@
       "_id": "req_10",
       "_type": "request",
       "parentId": "fld_travel",
-      "name": "POST /travel (mode best)",
-      "description": "Trajet départ -> arrivée avec N Invaders. Sans 'mode' = best (le plus rapide). Avec un JWT, les Invaders déjà trouvés sont exclus. Renvoie {route, invaderIDs}.",
+      "name": "POST /travel (tous les modes)",
+      "description": "Trajet départ -> arrivée avec N Invaders. Sans 'transport'/'velib' = tous les modes activés (marche toujours autorisée, le plus rapide par tronçon). Avec un JWT, les Invaders déjà trouvés sont exclus. Renvoie {route, invaderIDs}.",
       "method": "POST",
       "url": "{{ _.travel_url }}/travel",
       "body": {
@@ -217,13 +217,13 @@
       "_id": "req_11",
       "_type": "request",
       "parentId": "fld_travel",
-      "name": "POST /travel (mode velib)",
-      "description": "Même chose avec le mode préféré velib. 'mode' : best, marche, transport ou velib. 422 si le mode est indisponible sur un tronçon.",
+      "name": "POST /travel (marche + velib)",
+      "description": "Transports en commun désactivés. 'transport' et 'velib' : booléens, true par défaut ; la marche est toujours autorisée. 422 si aucun mode autorisé ne fonctionne sur un tronçon.",
       "method": "POST",
       "url": "{{ _.travel_url }}/travel",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"startLat\": 48.853,\n  \"startLong\": 2.3499,\n  \"endLat\": 48.8584,\n  \"endLong\": 2.2945,\n  \"nbSpaceInvaders\": 3,\n  \"mode\": \"velib\"\n}"
+        "text": "{\n  \"startLat\": 48.853,\n  \"startLong\": 2.3499,\n  \"endLat\": 48.8584,\n  \"endLong\": 2.2945,\n  \"nbSpaceInvaders\": 3,\n  \"transport\": false\n}"
       },
       "headers": [
         {
@@ -238,13 +238,13 @@
       "_id": "req_12",
       "_type": "request",
       "parentId": "fld_travel",
-      "name": "POST /travel (mode marche)",
-      "description": "Mode préféré : marche.",
+      "name": "POST /travel (marche seule)",
+      "description": "Transports en commun et Vélib désactivés : marche uniquement.",
       "method": "POST",
       "url": "{{ _.travel_url }}/travel",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"startLat\": 48.853,\n  \"startLong\": 2.3499,\n  \"endLat\": 48.8584,\n  \"endLong\": 2.2945,\n  \"nbSpaceInvaders\": 3,\n  \"mode\": \"marche\"\n}"
+        "text": "{\n  \"startLat\": 48.853,\n  \"startLong\": 2.3499,\n  \"endLat\": 48.8584,\n  \"endLong\": 2.2945,\n  \"nbSpaceInvaders\": 3,\n  \"transport\": false,\n  \"velib\": false\n}"
       },
       "headers": [
         {
@@ -260,12 +260,12 @@
       "_type": "request",
       "parentId": "fld_travel",
       "name": "POST /travel (mode invalide)",
-      "description": "Doit renvoyer 400 avec la liste des modes valides.",
+      "description": "Doit renvoyer 400 : 'velib' doit être true ou false.",
       "method": "POST",
       "url": "{{ _.travel_url }}/travel",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"startLat\": 48.853,\n  \"startLong\": 2.3499,\n  \"endLat\": 48.8584,\n  \"endLong\": 2.2945,\n  \"nbSpaceInvaders\": 3,\n  \"mode\": \"avion\"\n}"
+        "text": "{\n  \"startLat\": 48.853,\n  \"startLong\": 2.3499,\n  \"endLat\": 48.8584,\n  \"endLong\": 2.2945,\n  \"nbSpaceInvaders\": 3,\n  \"velib\": \"oui\"\n}"
       },
       "headers": [
         {

@@ -15,6 +15,9 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: example
+    volumes:
+      # named volume: the data survives "docker compose down" (removed only with "down -v")
+      - mongo-data:/data/db
     healthcheck:
       test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')" ]
       interval: 5s
@@ -82,3 +85,6 @@ services:
       - ./services/transports/.env
     ports:
       - 3203:3203
+
+volumes:
+  mongo-data:

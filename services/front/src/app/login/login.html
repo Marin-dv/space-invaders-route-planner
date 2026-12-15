@@ -22,7 +22,10 @@
   </div>
 
   <ng-template #signedIn>
-    <span class="login-status">Signed in as {{ currentUser() }}</span>
+    <div class="login-actions">
+      <span class="login-status">Signed in as {{ currentUser() }}</span>
+      <button class="signup-button" type="button" (click)="logout()">Log out</button>
+    </div>
   </ng-template>
 
   <section

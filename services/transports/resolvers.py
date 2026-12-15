@@ -6,6 +6,7 @@ Pour chaque couple (a, b), dans l'ordre :
 """
 import traceback
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from clients.openstreetmap import marche
 from clients.prim import transport
@@ -31,7 +32,7 @@ def resolve_trajet(_, info, couple, depart=None):
     if depart:
         heure = datetime.fromisoformat(depart)
     else:
-        heure = datetime.now().replace(microsecond=0)
+        heure = datetime.now(ZoneInfo("Europe/Paris")).replace(tzinfo=None, microsecond=0)
 
     a, b = couple["a"], couple["b"]
     trajets = {nom: _calculer(nom, f, a, b, heure) for nom, f in MODES.items()}

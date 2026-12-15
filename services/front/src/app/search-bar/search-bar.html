@@ -26,6 +26,30 @@
       />
     </div>
 
+    <fieldset class="route-field mode-field">
+      <legend class="field-label">Transport modes</legend>
+      <div class="mode-options">
+        <label class="mode-option">
+          <input
+            #publicTransportInput
+            type="checkbox"
+            [checked]="usePublicTransport()"
+            (change)="setModeEnabled('transport', publicTransportInput.checked)"
+          />
+          Public transport
+        </label>
+        <label class="mode-option">
+          <input
+            #velibInput
+            type="checkbox"
+            [checked]="useVelib()"
+            (change)="setModeEnabled('velib', velibInput.checked)"
+          />
+          Vélib
+        </label>
+      </div>
+    </fieldset>
+
     <div class="route-field">
       <button
         class="route-button"
@@ -86,41 +110,106 @@
     </div>
   </div>
 
-  <div class="map-legend" aria-label="Map legend">
-    <div class="legend-group" role="list" aria-label="Map markers">
-      <span class="legend-heading">Markers</span>
-      <span class="legend-item" role="listitem">
-        <span class="legend-marker legend-marker--departure" aria-hidden="true"></span>
-        Departure
-      </span>
-      <span class="legend-item" role="listitem">
-        <span class="legend-marker legend-marker--arrival" aria-hidden="true"></span>
-        Arrival
-      </span>
-      <span class="legend-item" role="listitem">
-        <span class="legend-marker legend-marker--invader" aria-hidden="true"></span>
-        Space Invader
-      </span>
+  <div class="map-footer">
+    <div class="map-legend" aria-label="Map legend">
+      <div class="legend-group" role="list" aria-label="Map markers">
+        <span class="legend-heading">Markers</span>
+        <span class="legend-item" role="listitem">
+          <span class="legend-marker legend-marker--departure" aria-hidden="true"></span>
+          Departure
+        </span>
+        <span class="legend-item" role="listitem">
+          <span class="legend-marker legend-marker--arrival" aria-hidden="true"></span>
+          Arrival
+        </span>
+        <span class="legend-item" role="listitem">
+          <span class="legend-marker legend-marker--invader" aria-hidden="true"></span>
+          Space Invader
+        </span>
+      </div>
+      <div class="legend-group" role="list" aria-label="Route types">
+        <span class="legend-heading">Route types</span>
+        <span class="legend-item" role="listitem">
+          <span class="legend-line legend-line--walk" aria-hidden="true"></span>
+          Walking
+        </span>
+        <span class="legend-item" role="listitem">
+          <span class="legend-line legend-line--bike" aria-hidden="true"></span>
+          Cycling
+        </span>
+        <span class="legend-item" role="listitem">
+          <span class="legend-line legend-line--transport" aria-hidden="true"></span>
+          Public transport
+        </span>
+      </div>
     </div>
-    <div class="legend-group" role="list" aria-label="Route types">
-      <span class="legend-heading">Route types</span>
-      <span class="legend-item" role="listitem">
-        <span class="legend-line legend-line--walk" aria-hidden="true"></span>
-        Walking
-      </span>
-      <span class="legend-item" role="listitem">
-        <span class="legend-line legend-line--bike" aria-hidden="true"></span>
-        Cycling
-      </span>
-      <span class="legend-item" role="listitem">
-        <span class="legend-line legend-line--transport" aria-hidden="true"></span>
-        Public transport
-      </span>
-    </div>
+    <aside class="found-panel" aria-labelledby="found-panel-title">
+      <button
+        type="button"
+        class="found-panel-header"
+        [attr.aria-expanded]="foundPanelOpen()"
+        aria-controls="found-panel-list"
+        (click)="foundPanelOpen.set(!foundPanelOpen())"
+      >
+        <span id="found-panel-title">Already found ({{ foundInvaders.found().size }})</span>
+        <span class="found-panel-chevron" aria-hidden="true">{{ foundPanelOpen() ? '▾' : '▸' }}</span>
+      </button>
+      @if (foundPanelOpen()) {
+        <ul class="found-panel-list" id="found-panel-list">
+          @if (!signedIn()) {
+            <li class="found-panel-empty">Log in to save the invaders you find.</li>
+          }
+          @for (id of sortedFoundInvaders(); track id) {
+            <li>{{ id }}</li>
+          } @empty {
+            @if (signedIn()) {
+              <li class="found-panel-empty">None</li>
+            }
+          }
+        </ul>
+      }
+    </aside>
   </div>
 
   <section class="directions" *ngIf="directions().length" aria-labelledby="directions-title">
     <h3 id="directions-title">Directions</h3>
+    <dl class="route-summary" *ngIf="routeSummary() as summary">
+      <div>
+        <dt>Departure</dt>
+        <dd>{{ summary.departure || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Arrival</dt>
+        <dd>{{ summary.arrival || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Total time</dt>
+        <dd>{{ summary.duration }}</dd>
+      </div>
+      <div>
+        <dt>Walking</dt>
+        <dd>{{ summary.walkingDistance }}</dd>
+      </div>
+      <div *ngIf="summary.waiting">
+        <dt>Waiting</dt>
+        <dd>{{ summary.waiting }}</dd>
+      </div>
+      <div>
+        <dt>Invaders</dt>
+        <dd>{{ summary.invaders }}</dd>
+      </div>
+    </dl>
+    @if (foundInRoute().length) {
+      <div class="found-notice" role="status">
+        <span>
+          {{ foundInRoute().length }} invader{{ foundInRoute().length > 1 ? 's' : '' }} of this route
+          {{ foundInRoute().length > 1 ? 'are' : 'is' }} already found.
+        </span>
+        <button type="button" class="found-notice-button" [disabled]="loadingRoute()" (click)="calculateRoute()">
+          Recalculate without {{ foundInRoute().length > 1 ? 'them' : 'it' }}
+        </button>
+      </div>
+    }
     <ol class="directions-list">
       <li
         class="direction-step"
@@ -128,10 +217,26 @@
         [ngClass]="'direction-step--' + direction.kind"
       >
         <span class="direction-number" aria-hidden="true">{{ index + 1 }}</span>
-        <div>
+        <div class="direction-body">
           <p class="direction-title">{{ direction.title }}</p>
           <p class="direction-detail" *ngIf="direction.detail">{{ direction.detail }}</p>
+          <p class="direction-meta" *ngIf="direction.meta">{{ direction.meta }}</p>
+          @if (signedIn() && direction.invaderId; as invaderId) {
+            @if (foundInvaders.found().has(invaderId)) {
+              <p class="invader-found">✓ Already found</p>
+            } @else {
+              <button
+                type="button"
+                class="invader-found-button"
+                [disabled]="savingInvaderId() === invaderId"
+                (click)="markInvaderFound(invaderId)"
+              >
+                {{ savingInvaderId() === invaderId ? 'Saving…' : 'Already found' }}
+              </button>
+            }
+          }
         </div>
+        <time class="direction-time" *ngIf="direction.time">{{ direction.time }}</time>
       </li>
     </ol>
   </section>

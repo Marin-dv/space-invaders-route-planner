@@ -33,6 +33,10 @@ export class Login {
   readonly submitting = signal(false);
   readonly message = signal<AuthMessage | null>(null);
 
+  logout(): void {
+    this.auth.clearSession();
+  }
+
   toggleForm(mode: AuthMode): void {
     this.activeMode.set(this.activeMode() === mode ? null : mode);
     this.message.set(null);
@@ -99,7 +103,6 @@ export class Login {
         null,
         {
           headers: { 'X-User-Id': id },
-          withCredentials: true,
         },
       )
       .pipe(finalize(() => this.submitting.set(false)))
