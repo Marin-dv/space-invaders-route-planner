@@ -153,7 +153,7 @@
       "url": "{{ _.users_url }}/account/{{ _.user_id }}",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"name\": \"Nouveau nom\",\n  \"invaders_found\": [\n    \"PA_01\"\n  ]\n}"
+        "text": "{\n  \"name\": \"Nouveau nom\",\n  \"invaders_found\": [\n    \"PA_1\"\n  ]\n}"
       },
       "parameters": [],
       "authentication": {},
@@ -194,7 +194,7 @@
       "description": "Les Space Invaders de Paris (Java / Spring, MongoDB).",
       "environment": {
         "invaders_url": "http://localhost:3201",
-        "invader_id": "PA_01"
+        "invader_id": "PA_1"
       }
     },
     {
@@ -365,7 +365,7 @@
       "url": "{{ _.travel_url }}/done/{{ _.user_id }}",
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"invaders_found\": [\n    \"PA_01\",\n    \"PA_02\"\n  ]\n}"
+        "text": "{\n  \"invaders_found\": [\n    \"PA_1\",\n    \"PA_2\"\n  ]\n}"
       },
       "headers": [
         {
