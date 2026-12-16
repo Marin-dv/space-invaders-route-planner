@@ -1,6 +1,14 @@
 # Space Invaders Project
 
+Add an `environment.ts` file in `services/front/src/app` containing the following for the front to run correctly:
+```
+export const GOOGLE_MAPS_API_KEY = '<YOUR_GOOGLE_MAPS_API_KEY>';
+```
 
+Add an `.env` file in `/services/transports` containing the following:
+```
+api_key=<YOUR_IDF_Mobilites_API_KEY>
+```
 
 ## Getting started
 
